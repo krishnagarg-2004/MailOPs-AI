@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 680" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050507"/>
+      <stop offset="100%" stop-color="#0e0e12"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141419"/>
+      <stop offset="100%" stop-color="#0c0c0f"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ef4444" />
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#71717a" />
+    </marker>
+    <pattern id="gridPattern" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1100" height="680" fill="url(#bgGrad)"/>
+  <rect width="1100" height="680" fill="url(#gridPattern)"/>
+
+  <!-- Outer Canvas Border -->
+  <rect x="2" y="2" width="1096" height="676" rx="16" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+
+  <!-- Header Section -->
+  <g transform="translate(40, 36)">
+    <rect x="0" y="0" width="1020" height="54" rx="10" fill="#111116" stroke="rgba(255,255,255,0.06)"/>
+    <circle cx="28" cy="27" r="7" fill="#ef4444"/>
+    <text x="46" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="700" fill="#ffffff" letter-spacing="0.5">MAILOPS AI</text>
+    <text x="145" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="400" fill="#a1a1aa">|  End-to-End System Data Flow Architecture</text>
+    <rect x="880" y="16" width="120" height="22" rx="11" fill="rgba(239, 68, 68, 0.15)" stroke="#ef4444" stroke-width="1"/>
+    <text x="940" y="31" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" fill="#f87171" text-anchor="middle">PRODUCTION LIVE</text>
+  </g>
+
+  <!-- ================= LAYER 1: INGESTION SOURCES ================= -->
+  <g transform="translate(40, 115)">
+    <rect x="0" y="0" width="220" height="520" rx="12" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.07)" filter="url(#cardShadow)"/>
+    <rect x="0" y="0" width="220" height="3" rx="1.5" fill="url(#accentGrad)"/>
+    <text x="20" y="32" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="0.5">1. INGESTION SOURCES</text>
+    <text x="20" y="48" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Multi-channel data entry</text>
+
+    <!-- Source Box 1: Gmail API -->
+    <rect x="15" y="68" width="190" height="88" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="92" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Gmail REST &amp; Push</text>
+    <text x="28" y="110" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">OAuth 2.0 PKCE Handshake</text>
+    <text x="28" y="126" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Sync / History / RFC822</text>
+    <text x="28" y="142" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#f87171">Incremental + Polling</text>
+
+    <!-- Source Box 2: Attachments -->
+    <rect x="15" y="172" width="190" height="88" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="196" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Document Attachments</text>
+    <text x="28" y="214" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">PDF, DOCX, Invoices, PNG</text>
+    <text x="28" y="230" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">PyPDF &amp; Tesseract OCR</text>
+    <text x="28" y="246" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#60a5fa">Structured JSON Output</text>
+
+    <!-- Source Box 3: Realtime SSE -->
+    <rect x="15" y="276" width="190" height="88" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="300" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Streaming Updates</text>
+    <text x="28" y="318" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">Server-Sent Events (SSE)</text>
+    <text x="28" y="334" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Live Sync Progress Feed</text>
+    <text x="28" y="350" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#34d399">Real-Time Heartbeat</text>
+
+    <!-- Source Box 4: Seed Demo Engine -->
+    <rect x="15" y="380" width="190" height="118" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="404" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Deterministic Sandbox</text>
+    <text x="28" y="422" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">1-Click Seed Demo Persona</text>
+    <text x="28" y="438" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Offline Multi-thread Data</text>
+    <text x="28" y="454" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Synthesized Invoices &amp; DAG</text>
+    <text x="28" y="478" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#fbbf24">Zero-API Offline Mode</text>
+  </g>
+
+  <!-- Connectors Layer 1 -> Layer 2 -->
+  <path d="M 260 220 L 305 220" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 260 380 L 305 380" stroke="#71717a" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowMuted)"/>
+
+  <!-- ================= LAYER 2: FASTAPI AI PIPELINE ================= -->
+  <g transform="translate(310, 115)">
+    <rect x="0" y="0" width="250" height="520" rx="12" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.07)" filter="url(#cardShadow)"/>
+    <rect x="0" y="0" width="250" height="3" rx="1.5" fill="url(#accentGrad)"/>
+    <text x="20" y="32" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="0.5">2. FASTAPI CORE &amp; AI</text>
+    <text x="20" y="48" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Async Modular Processing</text>
+
+    <!-- App Module 1: Preprocessing -->
+    <rect x="15" y="68" width="220" height="88" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="92" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Tokenization &amp; Sanitization</text>
+    <text x="28" y="110" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">MIME Thread Parsing</text>
+    <text x="28" y="126" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Deduplication &amp; Header Norm</text>
+    <text x="28" y="142" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#a1a1aa">Pydantic v2 Strict Validation</text>
+
+    <!-- App Module 2: Gemini 2.5 Flash -->
+    <rect x="15" y="172" width="220" height="110" rx="8" fill="#18181f" stroke="rgba(239, 68, 68, 0.25)"/>
+    <rect x="180" y="180" width="45" height="18" rx="4" fill="#ef4444"/>
+    <text x="202" y="193" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">LLM</text>
+    <text x="28" y="196" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Gemini 2.5 Flash</text>
+    <text x="28" y="216" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#f87171">Intent &amp; Priority Scoring (1-5)</text>
+    <text x="28" y="232" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">Task &amp; Deadline Extraction</text>
+    <text x="28" y="248" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">Risk &amp; Blocker Flagging</text>
+    <text x="28" y="266" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#34d399">JSON Schema Enforcement</text>
+
+    <!-- App Module 3: Vector Embedder -->
+    <rect x="15" y="298" width="220" height="92" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="322" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Embedding Engine</text>
+    <text x="28" y="340" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">text-embedding-004</text>
+    <text x="28" y="356" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">768-Dimensional Projections</text>
+    <text x="28" y="374" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#60a5fa">Batch Semantic Indexing</text>
+
+    <!-- App Module 4: Reply Copilot Engine -->
+    <rect x="15" y="406" width="220" height="92" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="28" y="430" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Reply Copilot &amp; Ghost-Text</text>
+    <text x="28" y="448" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#a1a1aa">Contextual Tone Adjuster</text>
+    <text x="28" y="464" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">Inline Tab Autocomplete</text>
+    <text x="28" y="482" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" font-weight="600" fill="#f87171">1-Click Gmail Draft Sync</text>
+  </g>
+
+  <!-- Connectors Layer 2 -> Layer 3 -->
+  <path d="M 560 340 L 605 340" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ================= LAYER 3: POSTGRESQL + PGVECTOR ================= -->
+  <g transform="translate(610, 115)">
+    <rect x="0" y="0" width="210" height="520" rx="12" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.07)" filter="url(#cardShadow)"/>
+    <rect x="0" y="0" width="210" height="3" rx="1.5" fill="url(#accentGrad)"/>
+    <text x="20" y="32" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="0.5">3. PERSISTENT STORAGE</text>
+    <text x="20" y="48" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">PostgreSQL 16 + pgvector</text>
+
+    <!-- DB Table 1: Email Threads -->
+    <rect x="15" y="68" width="180" height="78" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="92" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">email_threads &amp; msgs</text>
+    <text x="26" y="108" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">RFC822, Headers, Snippets</text>
+    <text x="26" y="124" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Thread-level aggregation</text>
+    <text x="26" y="138" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#34d399">UUID PK + Indexed</text>
+
+    <!-- DB Table 2: Vector Embeddings -->
+    <rect x="15" y="156" width="180" height="94" rx="8" fill="#18181f" stroke="rgba(239, 68, 68, 0.25)"/>
+    <text x="26" y="178" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">vector_embeddings</text>
+    <text x="26" y="196" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#f87171">pgvector extension 0.7+</text>
+    <text x="26" y="212" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">vector(768) embeddings</text>
+    <text x="26" y="228" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">HNSW / IVFFlat Index</text>
+    <text x="26" y="242" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#60a5fa">Cosine Distance Search</text>
+
+    <!-- DB Table 3: Action Graph & Extracted -->
+    <rect x="15" y="260" width="180" height="88" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="284" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">action_nodes &amp; edges</text>
+    <text x="26" y="300" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Directed Graph Edges</text>
+    <text x="26" y="316" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">Parent/Child Blockers</text>
+    <text x="26" y="332" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#fbbf24">BFS Traversal Cache</text>
+
+    <!-- DB Table 4: Attachments & OCR -->
+    <rect x="15" y="358" width="180" height="74" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="380" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">document_ocr_data</text>
+    <text x="26" y="396" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Raw Extracted Text</text>
+    <text x="26" y="412" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">Structured Invoice JSON</text>
+    <text x="26" y="424" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#34d399">OCR Catalog</text>
+
+    <!-- DB Table 5: Users & Tokens -->
+    <rect x="15" y="442" width="180" height="66" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="464" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">users &amp; oauth_accounts</text>
+    <text x="26" y="480" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">Encrypted Access/Refresh</text>
+    <text x="26" y="496" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#f87171">Fernet Symmetric Key</text>
+  </g>
+
+  <!-- Connectors Layer 3 -> Layer 4 -->
+  <path d="M 820 220 L 855 220" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 820 400 L 855 400" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- ================= LAYER 4: FRONTEND WORKSPACE ================= -->
+  <g transform="translate(860, 115)">
+    <rect x="0" y="0" width="200" height="520" rx="12" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.07)" filter="url(#cardShadow)"/>
+    <rect x="0" y="0" width="200" height="3" rx="1.5" fill="url(#accentGrad)"/>
+    <text x="20" y="32" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="0.5">4. WORKSPACE UI</text>
+    <text x="20" y="48" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">React 18 Desktop Client</text>
+
+    <!-- UI Module 1: 3-Pane Dashboard -->
+    <rect x="15" y="68" width="170" height="98" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="90" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">3-Pane Dashboard</text>
+    <text x="26" y="106" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#f87171">Fey Obsidian Aesthetic</text>
+    <text x="26" y="122" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Pane 1: Thread Stream</text>
+    <text x="26" y="136" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Pane 2: Email Viewer</text>
+    <text x="26" y="150" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Pane 3: AI Intelligence</text>
+
+    <!-- UI Module 2: Grounded RAG Chat -->
+    <rect x="15" y="176" width="170" height="92" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="198" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Search &amp; RAG Chat</text>
+    <text x="26" y="214" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">Hybrid Search (Vector+Text)</text>
+    <text x="26" y="230" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">Verifiable Source Citations</text>
+    <text x="26" y="246" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#60a5fa">Interactive Thread Preview</text>
+    <text x="26" y="260" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#34d399">Multi-Turn Context</text>
+
+    <!-- UI Module 3: Action Graph View -->
+    <rect x="15" y="278" width="170" height="92" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="300" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Interactive Action Graph</text>
+    <text x="26" y="316" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">SVG Force-Directed DAG</text>
+    <text x="26" y="332" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#71717a">Blocker Chain Highlighting</text>
+    <text x="26" y="348" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#f87171">1-Click GCal Scheduling</text>
+    <text x="26" y="362" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" font-weight="600" fill="#fbbf24">Property Drawer</text>
+
+    <!-- UI Module 4: Superhuman Shortcuts -->
+    <rect x="15" y="380" width="170" height="124" rx="8" fill="#18181f" stroke="rgba(255,255,255,0.06)"/>
+    <text x="26" y="402" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Keyboard Ergonomics</text>
+    <text x="26" y="420" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#f87171">⌘K / Ctrl+K Spotlight</text>
+    <text x="26" y="436" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">J / K : Thread Navigate</text>
+    <text x="26" y="452" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">E : Archive Thread</text>
+    <text x="26" y="468" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">R : Quick Copilot Reply</text>
+    <text x="26" y="484" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10" fill="#a1a1aa">A : Run Gemini Analysis</text>
+  </g>
+
+  <!-- Bottom Badges / Metrics -->
+  <g transform="translate(40, 646)">
+    <text x="0" y="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#71717a">FastAPI 0.115+  •  SQLAlchemy 2.0 Async  •  pgvector 0.7+  •  React 18 + Vite  •  Gemini 2.5 Flash  •  76/76 Tests Passed</text>
+  </g>
+</svg>

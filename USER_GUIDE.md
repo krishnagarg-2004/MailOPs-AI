@@ -106,6 +106,10 @@ Need older historical emails from months or years ago?
 
 Inspired by Superhuman, Linear, and Notion, the main dashboard (`/dashboard`) provides a responsive 3-pane layout:
 
+<div align="center">
+  <img src="docs/assets/mailops-app-dashboard.jpg" alt="MailOps AI 3-Pane Workspace" width="100%" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
+</div>
+
 ```
 ┌─────────────────────────┬───────────────────────────────┬────────────────────────────────┐
 │ Pane 1: Threads (3 cols)│ Pane 2: Message Reader (5 cols│ Pane 3: AI Copilot (4 cols)    │
@@ -228,6 +232,10 @@ Navigate to **Document OCR** (`/documents`) in the left navigation sidebar.
 
 Navigate to **Search & RAG Chat** (`/search`) in the left sidebar.
 
+<div align="center">
+  <img src="docs/assets/rag-retrieval-flow.svg" alt="MailOps AI Grounded RAG Pipeline" width="100%" />
+</div>
+
 ### Semantic vs. Hybrid Search
 * **Semantic Search:** Uses 768-dimensional vector embeddings (`text-embedding-004`) stored in `pgvector` to find emails by conceptual meaning (e.g. searching *"cloud hosting cost increases"* finds invoices mentioning *"AWS EC2 bill adjustments"*).
 * **Hybrid Search:** Combines vector similarity with exact keyword matching (SQL `ILIKE`) using Reciprocal Rank Fusion (RRF) and cross-encoder re-ranking.
@@ -246,6 +254,10 @@ Navigate to **Search & RAG Chat** (`/search`) in the left sidebar.
 ## 9. Action Dependency Graph
 
 Navigate to **Action Graph** (`/graph`) in the left sidebar.
+
+<div align="center">
+  <img src="docs/assets/action-graph-architecture.svg" alt="MailOps AI Action Graph Architecture" width="100%" />
+</div>
 
 ### Interactive Force-Directed Network
 * Visualizes your communications as an interactive knowledge graph.

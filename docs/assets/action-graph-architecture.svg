@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="100%" height="100%">
+  <defs>
+    <linearGradient id="dagBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050507"/>
+      <stop offset="100%" stop-color="#0e0e12"/>
+    </linearGradient>
+    <linearGradient id="dagCard" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141419"/>
+      <stop offset="100%" stop-color="#0d0d11"/>
+    </linearGradient>
+    <linearGradient id="redAccent2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <marker id="dagArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#ef4444" />
+    </marker>
+    <pattern id="gridPattern3" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path d="M 25 0 L 0 0 0 25" fill="none" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1000" height="560" fill="url(#dagBg)"/>
+  <rect width="1000" height="560" fill="url(#gridPattern3)"/>
+  <rect x="2" y="2" width="996" height="556" rx="16" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <g transform="translate(35, 30)">
+    <rect x="0" y="0" width="930" height="50" rx="10" fill="#111116" stroke="rgba(255,255,255,0.06)"/>
+    <circle cx="26" cy="25" r="6.5" fill="#ef4444"/>
+    <text x="44" y="30" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="15" font-weight="700" fill="#ffffff" letter-spacing="0.5">ACTION GRAPH &amp; DEPENDENCY RESOLUTION ENGINE</text>
+    <text x="490" y="30" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#a1a1aa">|  Directed Acyclic Graph + BFS Blocker Traversal</text>
+  </g>
+
+  <!-- Step 1: Extraction -->
+  <g transform="translate(35, 105)">
+    <rect x="0" y="0" width="180" height="390" rx="10" fill="url(#dagCard)" stroke="rgba(255,255,255,0.06)"/>
+    <rect x="0" y="0" width="180" height="3" rx="1.5" fill="url(#redAccent2)"/>
+    <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#ffffff">1. ENTITY EXTRACTOR</text>
+
+    <rect x="12" y="45" width="156" height="96" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="20" y="68" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Email Ingestion</text>
+    <text x="20" y="86" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">Gemini 2.5 Flash parses:</text>
+    <text x="20" y="102" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#f87171">• Task Items &amp; Owners</text>
+    <text x="20" y="116" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#f87171">• Decisions &amp; Risks</text>
+    <text x="20" y="130" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#f87171">• Hard Deadlines</text>
+
+    <rect x="12" y="152" width="156" height="106" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="20" y="174" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Graph Node Schema</text>
+    <text x="20" y="192" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• node_id (UUID)</text>
+    <text x="20" y="206" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• node_type (action/risk)</text>
+    <text x="20" y="220" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• status (open/blocked)</text>
+    <text x="20" y="234" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• assignee &amp; due_date</text>
+
+    <rect x="12" y="268" width="156" height="106" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="20" y="290" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Relationship Edges</text>
+    <text x="20" y="308" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">Edge classifications:</text>
+    <text x="20" y="324" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#60a5fa">• BLOCKS</text>
+    <text x="20" y="340" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#60a5fa">• DEPENDS_ON</text>
+    <text x="20" y="356" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#60a5fa">• RELATES_TO</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 220 290 L 245 290" stroke="#ef4444" stroke-width="2" marker-end="url(#dagArrow)"/>
+
+  <!-- Step 2: DAG Construction -->
+  <g transform="translate(250, 105)">
+    <rect x="0" y="0" width="220" height="390" rx="10" fill="url(#dagCard)" stroke="rgba(255,255,255,0.06)"/>
+    <rect x="0" y="0" width="220" height="3" rx="1.5" fill="url(#redAccent2)"/>
+    <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#ffffff">2. GRAPH MODELING</text>
+
+    <rect x="12" y="45" width="196" height="145" rx="6" fill="#18181f" stroke="rgba(239, 68, 68, 0.25)"/>
+    <text x="22" y="68" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#f87171">DAG Validation</text>
+    <text x="22" y="86" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">Cycle Detection Algorithm:</text>
+    <text x="22" y="102" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#71717a">Kahn's Topological Sort</text>
+    <text x="22" y="120" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#ffffff">Prevents Circular Deadlocks</text>
+    <text x="22" y="138" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#34d399">Guarantees DAG Invariant</text>
+    <text x="22" y="156" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">Automatic edge inversion flag</text>
+    <text x="22" y="172" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#a1a1aa">Handles multi-thread tasks</text>
+
+    <rect x="12" y="202" width="196" height="168" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="22" y="226" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Node State Transitions</text>
+    <text x="22" y="246" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#ef4444">🔴 BLOCKED</text>
+    <text x="22" y="260" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">Active unresolved parent blocker</text>
+    <text x="22" y="278" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#fbbf24">🟡 IN_PROGRESS</text>
+    <text x="22" y="292" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">All dependencies cleared</text>
+    <text x="22" y="310" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#34d399">🟢 COMPLETED</text>
+    <text x="22" y="324" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">Trigger event fulfilled</text>
+    <text x="22" y="342" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#60a5fa">⚪ CANCELLED / DISMISSED</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 475 290 L 500 290" stroke="#ef4444" stroke-width="2" marker-end="url(#dagArrow)"/>
+
+  <!-- Step 3: BFS Blocker Traversal -->
+  <g transform="translate(505, 105)">
+    <rect x="0" y="0" width="225" height="390" rx="10" fill="url(#dagCard)" stroke="rgba(255,255,255,0.06)"/>
+    <rect x="0" y="0" width="225" height="3" rx="1.5" fill="url(#redAccent2)"/>
+    <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#ffffff">3. BFS RESOLVER</text>
+
+    <rect x="12" y="45" width="201" height="155" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="22" y="68" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Breadth-First Search (BFS)</text>
+    <text x="22" y="86" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">Root Cause Blocker Identification</text>
+    <text x="22" y="104" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#71717a">Traverses upstream parents:</text>
+    <text x="22" y="122" font-family="monospace" font-size="9" fill="#f87171">Queue = [target_node]</text>
+    <text x="22" y="136" font-family="monospace" font-size="9" fill="#f87171">while queue: check_blockers()</text>
+    <text x="22" y="156" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#34d399">Cascading Unblock Updates</text>
+    <text x="22" y="172" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">Resolving parent unlocks children</text>
+    <text x="22" y="186" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#60a5fa">Sub-millisecond resolution time</text>
+
+    <rect x="12" y="212" width="201" height="158" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="22" y="236" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Operational Impact</text>
+    <text x="22" y="254" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Identifies critical path items</text>
+    <text x="22" y="270" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Surfaces hidden dependencies</text>
+    <text x="22" y="286" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Escalates overdue bottlenecks</text>
+    <text x="22" y="304" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#ffffff">Executive Reporting:</text>
+    <text x="22" y="322" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#f87171">Exports blocker summaries into</text>
+    <text x="22" y="338" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#f87171">Daily Operations Digests (CSV/MD)</text>
+    <text x="22" y="354" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#34d399">Direct Stakeholder Attribution</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 735 290 L 760 290" stroke="#ef4444" stroke-width="2" marker-end="url(#dagArrow)"/>
+
+  <!-- Step 4: Interactive UI Canvas -->
+  <g transform="translate(765, 105)">
+    <rect x="0" y="0" width="200" height="390" rx="10" fill="url(#dagCard)" stroke="rgba(255,255,255,0.06)"/>
+    <rect x="0" y="0" width="200" height="3" rx="1.5" fill="url(#redAccent2)"/>
+    <text x="16" y="28" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" fill="#ffffff">4. INTERACTIVE CANVAS</text>
+
+    <rect x="12" y="45" width="176" height="155" rx="6" fill="#18181f" stroke="rgba(239, 68, 68, 0.25)"/>
+    <text x="20" y="68" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Visual DAG Explorer</text>
+    <text x="20" y="86" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#f87171">SVG Dynamic Renderer</text>
+    <text x="20" y="104" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Smooth Pan &amp; Zoom</text>
+    <text x="20" y="118" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Node Click Inspector</text>
+    <text x="20" y="132" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Dependency Highlighting</text>
+    <text x="20" y="146" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">• Filter by Type/Status</text>
+    <text x="20" y="166" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#34d399">Zero External Heavy Libs</text>
+    <text x="20" y="182" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">Pure React + SVG Performance</text>
+
+    <rect x="12" y="212" width="176" height="158" rx="6" fill="#18181f" stroke="rgba(255,255,255,0.05)"/>
+    <text x="20" y="236" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="11" font-weight="600" fill="#ffffff">Action Properties Drawer</text>
+    <text x="20" y="254" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#a1a1aa">Right slide-out sheet:</text>
+    <text x="20" y="272" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#ffffff">• Toggle Status in 1-Click</text>
+    <text x="20" y="288" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#ffffff">• View Source Email Thread</text>
+    <text x="20" y="306" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#f87171">• 1-Click Google Calendar</text>
+    <text x="20" y="322" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">Creates event with title,</text>
+    <text x="20" y="336" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9" fill="#71717a">dates, and thread link</text>
+    <text x="20" y="354" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="9.5" fill="#34d399">Instant UI Feedback</text>
+  </g>
+
+  <!-- Footer -->
+  <g transform="translate(35, 525)">
+    <text x="0" y="0" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" fill="#71717a">DAG State Engine  •  Kahn's Cycle Detection  •  BFS Upstream Path Traversal  •  Google Calendar Sync</text>
+  </g>
+</svg>

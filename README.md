@@ -13,6 +13,13 @@
 
 ---
 
+<div align="center">
+  <img src="docs/assets/mailops-app-dashboard.jpg" alt="MailOps AI Work Intelligence Workspace" width="100%" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
+  <p><em>Desktop-class 3-Pane Work-Intelligence Workspace with Fey Obsidian Luxury Dark Theme</em></p>
+</div>
+
+---
+
 ## 📖 Documentation Quicklinks
 
 * 📘 **[Comprehensive User Guide (USER_GUIDE.md)](USER_GUIDE.md)** — Step-by-step instructions for mailbox sync, AI extractions, reply copilot, document OCR, RAG search, action graphs, keyboard shortcuts, and executive digest exports.
@@ -45,7 +52,25 @@ Modern enterprise operations struggle with information fragmentation across emai
 
 ---
 
-## 🏗️ System Architecture
+## 🏗️ System Architecture & Data Flow
+
+### 1. End-to-End System Data Flow
+<div align="center">
+  <img src="docs/assets/system-data-flow.svg" alt="MailOps AI End-to-End System Data Flow Architecture" width="100%" />
+</div>
+
+### 2. Grounded RAG & Semantic Retrieval Flow
+<div align="center">
+  <img src="docs/assets/rag-retrieval-flow.svg" alt="MailOps AI Grounded RAG Pipeline" width="100%" />
+</div>
+
+### 3. Action Graph & Operational Dependency Resolution Engine
+<div align="center">
+  <img src="docs/assets/action-graph-architecture.svg" alt="MailOps AI Action Graph Architecture" width="100%" />
+</div>
+
+<details>
+<summary><b>View ASCII System Architecture Diagram</b></summary>
 
 ```
                                   ┌───────────────────────────┐
@@ -77,6 +102,8 @@ Modern enterprise operations struggle with information fragmentation across emai
 │  • attachments & OCR data      • action_graph_nodes & edges       • reply_drafts       │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+</details>
 
 ---
 

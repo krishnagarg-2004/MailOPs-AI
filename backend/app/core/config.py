@@ -32,7 +32,7 @@ class Settings(BaseSettings):
 
     # AI Engine & Gemini Configuration
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash"
     AI_PROVIDER_TYPE: str = "mock"  # Options: "gemini", "mock" (default to mock for offline/dev safety)
     AI_MAX_RETRIES: int = 3
     AI_TIMEOUT_SECONDS: float = 30.0
@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     OCR_TESSERACT_PATH: str | None = None     # Optional explicit path to tesseract binary
     POPPLER_PATH: str | None = None           # Optional explicit path to poppler binary
     # Semantic Search & RAG Configuration
-    EMBEDDING_MODEL: str = "text-embedding-004"
+    EMBEDDING_MODEL: str = "gemini-embedding-001"
     EMBEDDING_DIMENSION: int = 768            # Strict dimension verification invariant
     VECTOR_SEARCH_TOP_K: int = 5
     # Action Graph & Relationship Layer Configuration

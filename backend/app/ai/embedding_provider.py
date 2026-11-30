@@ -29,6 +29,7 @@ class GeminiEmbeddingProvider:
 
         try:
             from google import genai
+            from google.genai import types
             client = genai.Client(api_key=self.api_key)
             
             embeddings: list[list[float]] = []
@@ -36,8 +37,11 @@ class GeminiEmbeddingProvider:
                 response = client.models.embed_content(
                     model=self.model,
                     contents=text,
+                    config=types.EmbedContentConfig(
+                        output_dimensionality=settings.EMBEDDING_DIMENSION
+                    ),
                 )
-                vec = response.embedding.values
+                vec = list(response.embeddings[0].values)
                 # Strict runtime dimension validation invariant
                 self._validate_dimension(vec)
                 embeddings.append(vec)

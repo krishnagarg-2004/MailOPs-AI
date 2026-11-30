@@ -28,7 +28,7 @@ services:
       - key: AI_PROVIDER_TYPE
         value: mock  # Or set to gemini and add GEMINI_API_KEY
       - key: GEMINI_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash
 
   # 2. React + Vite Frontend Static Site
   - type: web

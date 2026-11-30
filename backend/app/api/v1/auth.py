@@ -132,7 +132,7 @@ async def google_login(return_to: str | None = None):
     auth_url = get_google_authorization_url(
         state=signed_state,
         nonce=nonce,
-        include_compose=False,
+        include_compose=True,
     )
 
     response = RedirectResponse(

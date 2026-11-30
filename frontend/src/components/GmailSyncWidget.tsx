@@ -125,6 +125,9 @@ export const GmailSyncWidget: React.FC = () => {
           } catch { /* keep default */ }
         }
         toast.error(msg);
+        if (resp.status === 400 || resp.status === 401) {
+          fetchStatus();
+        }
         return;
       }
 
@@ -187,14 +190,23 @@ export const GmailSyncWidget: React.FC = () => {
 
   if (!statusData?.connected) {
     return (
-      <div className="w-full rounded-xl border border-white/[0.06] bg-[#0f0f12] p-3 text-zinc-300">
-        <h3 className="text-xs font-medium text-white flex items-center gap-1.5">
-          <Mail className="w-3.5 h-3.5 text-zinc-500" />
-          Gmail Sync
-        </h3>
-        <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500">
-          No Gmail account connected. Sign in with Google to enable sync.
-        </p>
+      <div className="w-full rounded-xl border border-white/[0.06] bg-[#0f0f12] p-3 text-zinc-300 space-y-2.5">
+        <div>
+          <h3 className="text-xs font-medium text-white flex items-center gap-1.5">
+            <Mail className="w-3.5 h-3.5 text-red-400" />
+            Gmail Disconnected
+          </h3>
+          <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
+            Your Google authorization expired or is not connected. Reconnect to sync emails and drafts.
+          </p>
+        </div>
+        <a
+          href={`${API_BASE_URL}/api/v1/auth/google/login`}
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 px-3 py-1.5 text-[11px] font-medium text-white transition shadow-sm"
+        >
+          <RefreshCw className="w-3 h-3" />
+          <span>Reconnect Google</span>
+        </a>
       </div>
     );
   }

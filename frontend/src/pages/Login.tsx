@@ -1,14 +1,26 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
-import { Sparkles, Zap } from 'lucide-react';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { AlertCircle, Sparkles, Zap } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  auth_failed: 'Google authentication failed. Please try signing in again.',
+  invalid_state: 'OAuth session expired or invalid state. Please retry sign-in.',
+  access_denied: 'Google sign-in was cancelled or access was denied.',
+  missing_code_or_state: 'Incomplete OAuth response from Google. Please try again.',
+};
+
 export const Login: React.FC = () => {
-  const { login, loginDemo, isAuthenticated, isLoading } = useAuth();
+  const { login, loginDemo, isAuthenticated, isLoading, authError, clearError } = useAuth();
+  const [searchParams] = useSearchParams();
 
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
   }
+
+  const urlError = searchParams.get('error');
+  const displayError =
+    authError || (urlError ? OAUTH_ERROR_MESSAGES[urlError] || `Authentication error: ${urlError}` : null);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#08080a] text-[#ededed] font-sans p-4 relative overflow-hidden">
@@ -41,8 +53,18 @@ export const Login: React.FC = () => {
           </p>
         </div>
 
+        {displayError && (
+          <div className="bg-red-950/40 border border-red-500/30 rounded-xl p-3 text-left text-xs text-red-200 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <span className="leading-relaxed">{displayError}</span>
+          </div>
+        )}
+
         <button
-          onClick={() => login()}
+          onClick={() => {
+            clearError();
+            login();
+          }}
           className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium text-xs sm:text-sm rounded-lg shadow-sm transition duration-150 active:scale-[0.98]"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">

@@ -8,6 +8,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const clearError = () => setAuthError(null);
 
   const checkAuth = async () => {
     try {
@@ -45,6 +48,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginDemo = async () => {
     try {
       setIsLoading(true);
+      setAuthError(null);
       const res = await fetch(`${API_BASE_URL}/api/v1/auth/demo-login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -53,9 +57,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (res.ok) {
         await checkAuth();
         window.location.href = '/dashboard';
+      } else {
+        let msg = `Demo login failed (HTTP ${res.status}).`;
+        try {
+          const data = await res.json();
+          msg = data.detail || data.message || msg;
+        } catch {
+          // keep default message
+        }
+        setAuthError(msg);
       }
-    } catch {
-      // fallback
+    } catch (err: any) {
+      setAuthError(
+        err?.message === 'Failed to fetch'
+          ? 'Unable to reach backend server. It may be waking up—please try again in a few seconds.'
+          : err?.message || 'Demo login failed unexpectedly.'
+      );
     } finally {
       setIsLoading(false);
     }
@@ -79,6 +96,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         isAuthenticated: !!user,
         isLoading,
+        authError,
+        clearError,
         login,
         loginDemo,
         logout,

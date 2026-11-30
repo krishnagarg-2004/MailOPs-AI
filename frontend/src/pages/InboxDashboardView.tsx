@@ -281,9 +281,19 @@ export const InboxDashboardView: React.FC = () => {
   const handleSyncGmailDraft = async () => {
     if (!draft) return;
     try {
-      await api.syncGmailDraft(draft.id);
+      const updated = await api.syncGmailDraft(draft.id);
+      setDraft(updated);
+      draftRef.current = updated;
+      setRequiresComposeConsent(false);
       toast.success('Synced to Gmail drafts folder!');
     } catch (err: any) {
+      if (
+        err?.status === 403 ||
+        err?.message?.toLowerCase().includes('compose') ||
+        err?.message?.toLowerCase().includes('consent')
+      ) {
+        setRequiresComposeConsent(true);
+      }
       toast.error(`Gmail Sync Error: ${err.message}`);
     }
   };
@@ -293,9 +303,17 @@ export const InboxDashboardView: React.FC = () => {
     try {
       await api.sendReplyEmail(draft.id);
       toast.success('Email sent successfully via Gmail!');
+      setRequiresComposeConsent(false);
       setDraft(null);
       draftRef.current = null;
     } catch (err: any) {
+      if (
+        err?.status === 403 ||
+        err?.message?.toLowerCase().includes('compose') ||
+        err?.message?.toLowerCase().includes('consent')
+      ) {
+        setRequiresComposeConsent(true);
+      }
       toast.error(`Send Error: ${err.message}`);
     }
   };

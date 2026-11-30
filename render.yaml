@@ -42,10 +42,7 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_BASE_URL
-        fromService:
-          name: mailops-backend
-          type: web
-          property: host
+        value: https://mailops-backend-67g3.onrender.com
 
 databases:
   # Managed PostgreSQL Database with pgvector extension support

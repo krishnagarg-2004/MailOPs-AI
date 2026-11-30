@@ -135,7 +135,7 @@ docker compose up -d
 | **Backend Framework** | Python 3.12 / 3.14, FastAPI, SQLAlchemy 2.0, Alembic, Pydantic v2 |
 | **Frontend Framework** | React 18, TypeScript 5.5, Vite, Tailwind CSS, Lucide Icons |
 | **Database & Vector Engine** | PostgreSQL 16 with `pgvector` (768-d cosine distance search) |
-| **AI / Embeddings** | Google Gemini 2.5 Flash (`google-genai`), `text-embedding-004`, Deterministic Fallback |
+| **AI / Embeddings** | Google Gemini 3.5 Flash (`google-genai`), `gemini-embedding-001`, Deterministic Fallback |
 | **Document Processing** | PyPDF, python-docx, Pillow, pytesseract, pdf2image |
 | **Notifications & Streaming**| Server-Sent Events (SSE), centralized non-blocking `ToastContext` |
 | **Containerization & Web** | Docker, Docker Compose, Nginx Alpine |
@@ -170,7 +170,7 @@ GOOGLE_REDIRECT_URI=http://localhost:8000/api/v1/auth/google/callback
 
 # AI Engine (Optional for offline demo)
 GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash
 AI_PROVIDER_TYPE=gemini
 
 # Mailbox Synchronization

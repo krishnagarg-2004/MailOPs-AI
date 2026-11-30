@@ -196,14 +196,21 @@ export const InboxDashboardView: React.FC = () => {
         } catch {}
       });
 
-      eventSource.addEventListener('sync_completed', () => {
+      eventSource.addEventListener('sync_completed', (e: MessageEvent) => {
         setIsSyncing(false);
         setSyncProgressMsg(null);
+        try {
+          const data = JSON.parse(e.data);
+          if (data?.up_to_date || data?.synced_count === 0) {
+            toast.info('Mailbox is already up to date.');
+            return;
+          }
+        } catch {}
         fetchThreads(threadLimitRef.current);
       });
     } catch {}
 
-    const interval = setInterval(() => fetchThreads(threadLimitRef.current), 20000);
+    const interval = setInterval(() => fetchThreads(threadLimitRef.current), 60000);
 
     return () => {
       clearInterval(interval);

@@ -550,21 +550,28 @@ class GmailSyncService:
         baseline_history_id_str = profile.get("historyId")
         baseline_history_id = int(baseline_history_id_str) if baseline_history_id_str else None
 
-        # STEP 2: List messages up to INITIAL_SYNC_LIMIT
+        # Preload known message IDs so we skip already-persisted emails
+        known_ids = set(
+            m[0]
+            for m in db.query(EmailMessage.gmail_message_id)
+            .filter(EmailMessage.user_id == user.id)
+            .all()
+        )
+
+        # STEP 2: Collect message IDs up to INITIAL_SYNC_LIMIT
         limit = settings.INITIAL_SYNC_LIMIT
-        messages_processed = 0
-        failed_count = 0
+        candidate_ids: list[str] = []
         page_token = None
 
-        while messages_processed < limit:
-            batch_size = min(50, limit - messages_processed)
+        while len(candidate_ids) < limit:
+            batch_size = min(50, limit - len(candidate_ids))
             try:
                 list_resp = await self.client.list_messages(
                     access_token, page_token=page_token, max_results=batch_size
                 )
             except Exception as batch_exc:
                 logger.error("Initial sync: list_messages failed: %s", batch_exc)
-                if messages_processed > 0:
+                if candidate_ids:
                     break
                 raise
 
@@ -574,39 +581,93 @@ class GmailSyncService:
 
             for summary in msg_summaries:
                 msg_id = summary["id"]
-                # FIX-SYNC-5: Isolate per-message failures — a single bad message
-                # does not abort the entire sync.
-                try:
-                    await self._fetch_and_persist_message(db, user, access_token, msg_id)
-                    messages_processed += 1
-                    await event_bus.publish(
-                        user.id,
-                        "sync_progress",
-                        {
-                            "processed": messages_processed,
-                            "limit": limit,
-                            "message_id": msg_id,
-                        },
-                    )
-                    # Pacing delay to avoid triggering Google per-second quota bursts
-                    await asyncio.sleep(0.02)
-                except Exception as exc:
-                    logger.warning(
-                        "Initial sync: skipping message_id=%s user_id=%s reason=%s",
-                        msg_id,
-                        user.id,
-                        type(exc).__name__,
-                    )
-                    failed_count += 1
-                if messages_processed >= limit:
+                if msg_id not in known_ids:
+                    candidate_ids.append(msg_id)
+                    known_ids.add(msg_id)
+                if len(candidate_ids) >= limit:
                     break
 
             page_token = list_resp.get("nextPageToken")
             if not page_token:
                 break
 
+        # Short-circuit immediately if all recent messages are already persisted
+        if not candidate_ids:
+            total_synced = (
+                db.query(EmailMessage).filter(EmailMessage.user_id == user.id).count()
+            )
+            GmailRepository.update_sync_state(
+                db,
+                user.id,
+                sync_status="COMPLETED",
+                last_history_id=baseline_history_id,
+                synced_message_count=total_synced,
+                error_message=None,
+            )
+            await event_bus.publish(
+                user.id,
+                "sync_completed",
+                {
+                    "status": "COMPLETED",
+                    "synced_count": 0,
+                    "total_messages": total_synced,
+                    "failed_count": 0,
+                    "up_to_date": True,
+                },
+            )
+            return {
+                "status": "COMPLETED",
+                "type": "INITIAL_BASELINE",
+                "messages_synced": 0,
+                "total_messages": total_synced,
+                "failed_count": 0,
+                "up_to_date": True,
+                "last_history_id": baseline_history_id,
+            }
+
+        # Fetch missing message payloads concurrently in batches of 8
+        messages_processed = 0
+        failed_count = 0
+        total_to_fetch = len(candidate_ids)
+        prefetched = await self._fetch_raw_messages_concurrently(access_token, candidate_ids, concurrency=8)
+
+        for msg_id in candidate_ids:
+            msg_data = prefetched.get(msg_id)
+            if isinstance(msg_data, Exception) or msg_data is None:
+                logger.warning(
+                    "Initial sync: skipping message_id=%s user_id=%s reason=%s",
+                    msg_id,
+                    user.id,
+                    type(msg_data).__name__ if isinstance(msg_data, Exception) else "EmptyPayload",
+                )
+                failed_count += 1
+                continue
+            try:
+                await self._persist_raw_message(db, user, access_token, msg_data)
+                messages_processed += 1
+                if messages_processed % 5 == 0 or messages_processed == total_to_fetch:
+                    await event_bus.publish(
+                        user.id,
+                        "sync_progress",
+                        {
+                            "processed": messages_processed,
+                            "limit": total_to_fetch,
+                            "message_id": msg_id,
+                        },
+                    )
+            except Exception as exc:
+                logger.warning(
+                    "Initial sync: persist failed message_id=%s user_id=%s reason=%s",
+                    msg_id,
+                    user.id,
+                    type(exc).__name__,
+                )
+                failed_count += 1
+
         # STEP 3: Complete sync and save baseline_history_id
-        # Propagate partial failure note when some messages were skipped.
+        total_synced = (
+            db.query(EmailMessage).filter(EmailMessage.user_id == user.id).count()
+        )
         partial_error = (
             f"Skipped {failed_count} message(s) due to fetch errors." if failed_count else None
         )
@@ -616,7 +677,7 @@ class GmailSyncService:
             user.id,
             sync_status="COMPLETED",
             last_history_id=baseline_history_id,
-            synced_message_count=messages_processed,
+            synced_message_count=total_synced,
             error_message=partial_error,
         )
 
@@ -626,7 +687,9 @@ class GmailSyncService:
             {
                 "status": "COMPLETED",
                 "synced_count": messages_processed,
+                "total_messages": total_synced,
                 "failed_count": failed_count,
+                "up_to_date": messages_processed == 0,
             },
         )
 
@@ -634,6 +697,7 @@ class GmailSyncService:
             "status": "COMPLETED",
             "type": "INITIAL_BASELINE",
             "messages_synced": messages_processed,
+            "total_messages": total_synced,
             "failed_count": failed_count,
             "last_history_id": baseline_history_id,
         }
@@ -675,28 +739,80 @@ class GmailSyncService:
             if not page_token:
                 break
 
+        # Short-circuit immediately if no history changes occurred
+        if not history_records:
+            current_state = GmailRepository.get_or_create_sync_state(db, user.id)
+            GmailRepository.update_sync_state(
+                db,
+                user.id,
+                sync_status="COMPLETED",
+                last_history_id=new_history_id,
+                synced_message_count=current_state.synced_message_count,
+                error_message=None,
+            )
+            await event_bus.publish(
+                user.id,
+                "sync_completed",
+                {
+                    "status": "COMPLETED",
+                    "synced_count": 0,
+                    "total_messages": current_state.synced_message_count,
+                    "failed_count": 0,
+                    "up_to_date": True,
+                },
+            )
+            return {
+                "status": "COMPLETED",
+                "type": "INCREMENTAL_HISTORY",
+                "messages_added": 0,
+                "messages_deleted": 0,
+                "last_history_id": new_history_id,
+                "failed_count": 0,
+                "up_to_date": True,
+            }
+
         messages_added_count = 0
         messages_deleted_count = 0
         failed_message_ids: list[str] = []
 
+        # Collect unique added message IDs to fetch concurrently
+        added_ids_ordered: list[str] = []
+        seen_add_ids: set[str] = set()
         for record in history_records:
-            # 1. Handle messagesAdded
             for add_event in record.get("messagesAdded", []):
                 msg_id = add_event.get("message", {}).get("id")
-                if msg_id:
-                    # FIX-SYNC-5: Isolate per-message failures.
-                    try:
-                        await self._fetch_and_persist_message(db, user, access_token, msg_id)
-                        messages_added_count += 1
-                    except Exception as exc:
-                        logger.warning(
-                            "Incremental sync: failed message_id=%s user_id=%s reason=%s",
-                            msg_id,
-                            user.id,
-                            type(exc).__name__,
-                        )
-                        failed_message_ids.append(msg_id)
+                if msg_id and msg_id not in seen_add_ids:
+                    seen_add_ids.add(msg_id)
+                    added_ids_ordered.append(msg_id)
 
+        if added_ids_ordered:
+            prefetched = await self._fetch_raw_messages_concurrently(
+                access_token, added_ids_ordered, concurrency=8
+            )
+            for msg_id in added_ids_ordered:
+                msg_data = prefetched.get(msg_id)
+                if isinstance(msg_data, Exception) or msg_data is None:
+                    logger.warning(
+                        "Incremental sync: failed message_id=%s user_id=%s reason=%s",
+                        msg_id,
+                        user.id,
+                        type(msg_data).__name__ if isinstance(msg_data, Exception) else "EmptyPayload",
+                    )
+                    failed_message_ids.append(msg_id)
+                    continue
+                try:
+                    await self._persist_raw_message(db, user, access_token, msg_data)
+                    messages_added_count += 1
+                except Exception as exc:
+                    logger.warning(
+                        "Incremental sync: persist failed message_id=%s user_id=%s reason=%s",
+                        msg_id,
+                        user.id,
+                        type(exc).__name__,
+                    )
+                    failed_message_ids.append(msg_id)
+
+        for record in history_records:
             # 2. Handle labelsAdded / labelsRemoved
             for label_event in record.get("labelsAdded", []) + record.get("labelsRemoved", []):
                 msg_info = label_event.get("message", {})
@@ -733,6 +849,18 @@ class GmailSyncService:
             error_message=partial_error,
         )
 
+        await event_bus.publish(
+            user.id,
+            "sync_completed",
+            {
+                "status": "COMPLETED",
+                "synced_count": messages_added_count,
+                "total_messages": max(0, total_count),
+                "failed_count": len(failed_message_ids),
+                "up_to_date": messages_added_count == 0 and messages_deleted_count == 0,
+            },
+        )
+
         return {
             "status": "COMPLETED",
             "type": "INCREMENTAL_HISTORY",
@@ -740,7 +868,28 @@ class GmailSyncService:
             "messages_deleted": messages_deleted_count,
             "last_history_id": new_history_id,
             "failed_count": len(failed_message_ids),
+            "up_to_date": messages_added_count == 0 and messages_deleted_count == 0,
         }
+
+    async def _fetch_raw_messages_concurrently(
+        self,
+        access_token: str,
+        message_ids: list[str],
+        concurrency: int = 8,
+    ) -> dict[str, Any]:
+        """Fetch raw Gmail message payloads concurrently bounded by a semaphore."""
+        sem = asyncio.Semaphore(concurrency)
+
+        async def _fetch_one(mid: str) -> tuple[str, Any]:
+            async with sem:
+                try:
+                    data = await self.client.get_message(access_token, mid)
+                    return mid, data
+                except Exception as exc:
+                    return mid, exc
+
+        pairs = await asyncio.gather(*(_fetch_one(mid) for mid in message_ids))
+        return dict(pairs)
 
     async def _fetch_and_persist_message(
         self,
@@ -749,12 +898,18 @@ class GmailSyncService:
         access_token: str,
         message_id: str,
     ):
-        """Fetch full message from Gmail API, parse MIME content, and upsert into PostgreSQL.
-
-        Raises on any fetch or persistence error so the caller can decide whether
-        to abort or isolate the failure (see FIX-SYNC-5 wrappers in callers).
-        """
+        """Fetch full message from Gmail API, parse MIME content, and upsert into PostgreSQL."""
         msg_data = await self.client.get_message(access_token, message_id)
+        await self._persist_raw_message(db, user, access_token, msg_data)
+
+    async def _persist_raw_message(
+        self,
+        db: Session,
+        user: User,
+        access_token: str,
+        msg_data: dict[str, Any],
+    ):
+        """Parse raw Gmail message payload and upsert thread, message, and attachments."""
 
         gmail_msg_id = msg_data["id"]
         gmail_thread_id = msg_data["threadId"]

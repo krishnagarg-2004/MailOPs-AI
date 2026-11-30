@@ -73,9 +73,20 @@ export const GmailSyncWidget: React.FC = () => {
         }
       });
 
-      eventSource.addEventListener('sync_completed', () => {
+      eventSource.addEventListener('sync_completed', (e: MessageEvent) => {
         setIsSyncing(false);
-        setLiveEventMessage('Sync completed successfully.');
+        let msg = 'Sync completed successfully.';
+        try {
+          const data = JSON.parse(e.data);
+          if (data?.up_to_date || data?.synced_count === 0) {
+            msg = 'Mailbox is already up to date.';
+          } else if (typeof data?.synced_count === 'number') {
+            msg = `Synced ${data.synced_count} new email(s).`;
+          }
+        } catch {
+          // keep default message
+        }
+        setLiveEventMessage(msg);
         fetchStatus();
         setTimeout(() => setLiveEventMessage(null), 4000);
       });

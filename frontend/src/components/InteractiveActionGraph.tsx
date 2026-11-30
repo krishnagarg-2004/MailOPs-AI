@@ -204,7 +204,7 @@ export const InteractiveActionGraph: React.FC<InteractiveActionGraphProps> = ({
     <div className="relative w-full rounded-xl bg-[#0a0a0d] border border-white/[0.07] overflow-hidden select-none shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
       <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 bg-[#0f0f12]/90 backdrop-blur-md border border-white/[0.08] px-2.5 py-1 rounded-md text-[11px] text-zinc-400 shadow-sm">
         <span className="font-medium text-white flex items-center gap-1">
-          <Move className="w-3 h-3 text-red-400" />
+          <Move className="w-3 h-3 text-cyan-400" />
           Interactive Canvas:
         </span>
         <span className="hidden sm:inline">Drag nodes • Pan canvas • Scroll to zoom</span>

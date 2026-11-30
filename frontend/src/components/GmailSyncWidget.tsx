@@ -201,10 +201,10 @@ export const GmailSyncWidget: React.FC = () => {
 
   if (!statusData?.connected) {
     return (
-      <div className="w-full rounded-xl border border-white/[0.06] bg-[#0f0f12] p-3 text-zinc-300 space-y-2.5">
+      <div className="w-full rounded-xl specular-card p-3 text-zinc-300 space-y-2.5">
         <div>
           <h3 className="text-xs font-medium text-white flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5 text-red-400" />
+            <Mail className="w-3.5 h-3.5 text-cyan-400" />
             Gmail Disconnected
           </h3>
           <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
@@ -213,7 +213,7 @@ export const GmailSyncWidget: React.FC = () => {
         </div>
         <a
           href={`${API_BASE_URL}/api/v1/auth/google/login`}
-          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 px-3 py-1.5 text-[11px] font-medium text-white transition shadow-sm"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 px-3 py-1.5 text-[11px] font-semibold text-black transition-all duration-200 ease-out active:scale-[0.99] shadow-sm"
         >
           <RefreshCw className="w-3 h-3" />
           <span>Reconnect Google</span>
@@ -227,7 +227,7 @@ export const GmailSyncWidget: React.FC = () => {
   const isSuccess = syncState?.sync_status === 'COMPLETED';
 
   return (
-    <div className="w-full rounded-xl border border-white/[0.07] bg-[#0f0f12] p-3 text-[#ededed] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+    <div className="w-full rounded-xl specular-card p-3 text-[#f4f4f5]">
       {/* Header */}
       <div className="mb-2.5">
         <div className="flex items-center justify-between">
@@ -237,9 +237,9 @@ export const GmailSyncWidget: React.FC = () => {
           <span
             className={`w-2 h-2 rounded-full transition-all duration-300 ${
               isSyncing || isLoadingOlder
-                ? 'bg-red-400 animate-pulse'
+                ? 'bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)]'
                 : isSuccess
-                ? 'bg-zinc-200 shadow-[0_0_8px_rgba(255,255,255,0.4)]'
+                ? 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.5)]'
                 : isFailed
                 ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.4)]'
                 : 'bg-zinc-600'
@@ -249,7 +249,7 @@ export const GmailSyncWidget: React.FC = () => {
         </div>
 
         <p
-          className="mt-0.5 truncate text-[11px] text-zinc-400 font-mono"
+          className="mt-0.5 truncate text-[11px] text-zinc-400 tabular-mono"
           title={statusData.email || ''}
         >
           {statusData.email || 'Gmail account'}
@@ -257,11 +257,11 @@ export const GmailSyncWidget: React.FC = () => {
       </div>
 
       {/* Sync Information Card */}
-      <div className="rounded-lg bg-[#0a0a0d] border border-white/[0.05] p-2 space-y-1.5">
+      <div className="rounded-lg bg-[#08080a] border border-white/[0.06] p-2 space-y-1.5">
         {/* Live SSE Notification Toast */}
         {liveEventMessage && (
-          <div className="flex items-center gap-1.5 rounded bg-red-950/50 border border-red-500/20 px-2 py-1 text-[10px] text-red-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping shrink-0" />
+          <div className="flex items-center gap-1.5 rounded bg-cyan-500/10 border border-cyan-500/25 px-2 py-1 text-[10px] text-cyan-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping shrink-0" />
             <span className="truncate">{liveEventMessage}</span>
           </div>
         )}
@@ -273,13 +273,13 @@ export const GmailSyncWidget: React.FC = () => {
               State
             </span>
             <div
-              className={`mt-0.5 truncate text-[11px] font-semibold ${
+              className={`mt-0.5 truncate text-[11px] font-semibold tabular-mono ${
                 isSuccess
-                  ? 'text-zinc-200'
+                  ? 'text-emerald-400'
                   : isFailed
                   ? 'text-rose-400'
                   : isSyncing
-                  ? 'text-red-400'
+                  ? 'text-cyan-400'
                   : 'text-zinc-300'
               }`}
             >
@@ -292,17 +292,17 @@ export const GmailSyncWidget: React.FC = () => {
             <span className="block text-[9px] font-medium uppercase tracking-wider text-zinc-500">
               Archived
             </span>
-            <div className="mt-0.5 text-xs font-semibold text-white font-mono tabular-nums">
+            <div className="mt-0.5 text-xs font-semibold text-white tabular-mono">
               {syncState?.synced_message_count || 0}
             </div>
           </div>
 
           {/* Last Synced */}
-          <div className="col-span-2 border-t border-white/[0.05] pt-1.5 flex items-center justify-between">
+          <div className="col-span-2 border-t border-white/[0.06] pt-1.5 flex items-center justify-between">
             <span className="text-[9px] font-medium uppercase tracking-wider text-zinc-500">
               Last Sync
             </span>
-            <span className="text-[10px] font-mono text-zinc-400 tabular-nums">
+            <span className="text-[10px] tabular-mono text-zinc-400">
               {syncState?.last_synced_at
                 ? new Date(syncState.last_synced_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
                 : 'Never'}
@@ -316,20 +316,20 @@ export const GmailSyncWidget: React.FC = () => {
         <button
           onClick={triggerSync}
           disabled={isSyncing || isLoadingOlder}
-          className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white transition duration-150 flex items-center justify-center gap-1.5 shadow-sm ${
+          className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 ease-out flex items-center justify-center gap-1.5 shadow-sm ${
             isSyncing
-              ? 'cursor-not-allowed bg-zinc-800 text-zinc-500'
-              : 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-red-950/40 active:scale-[0.98]'
+              ? 'cursor-not-allowed bg-zinc-800 text-zinc-400'
+              : 'bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] active:scale-[0.99]'
           }`}
         >
           {isSyncing ? (
             <>
-              <RefreshCw className="w-3 h-3 animate-spin text-zinc-300" />
+              <RefreshCw className="w-3 h-3 animate-spin text-cyan-400" />
               <span>Syncing Inbox...</span>
             </>
           ) : (
             <>
-              <RefreshCw className="w-3 h-3 text-white/90" />
+              <RefreshCw className="w-3 h-3" />
               <span>Sync Inbox</span>
             </>
           )}
@@ -338,14 +338,14 @@ export const GmailSyncWidget: React.FC = () => {
         <button
           onClick={triggerSyncOlder}
           disabled={isSyncing || isLoadingOlder}
-          className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-medium border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] text-zinc-300 hover:text-white transition duration-150 flex items-center justify-center gap-1.5 ${
-            isLoadingOlder ? 'cursor-not-allowed text-zinc-500' : 'active:scale-[0.98]'
+          className={`w-full rounded-lg px-2.5 py-1.5 text-xs font-medium border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] hover:border-cyan-500/35 text-zinc-300 hover:text-white transition-all duration-200 ease-out flex items-center justify-center gap-1.5 ${
+            isLoadingOlder ? 'cursor-not-allowed text-zinc-500' : 'active:scale-[0.99]'
           }`}
           title="Fetch the next batch of 50 older emails from your Gmail archive"
         >
           {isLoadingOlder ? (
             <>
-              <RefreshCw className="w-2.5 h-2.5 animate-spin text-red-400" />
+              <RefreshCw className="w-2.5 h-2.5 animate-spin text-cyan-400" />
               <span>Loading Older...</span>
             </>
           ) : (

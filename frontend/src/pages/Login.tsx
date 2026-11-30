@@ -23,29 +23,30 @@ export const Login: React.FC = () => {
     authError || (urlError ? OAUTH_ERROR_MESSAGES[urlError] || `Authentication error: ${urlError}` : null);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#08080a] text-[#ededed] font-sans p-4 relative overflow-hidden">
-      {/* Subtle ambient lighting */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[500px] h-[300px] bg-red-600/[0.07] rounded-full blur-[100px] pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center bg-[#000000] text-[#f4f4f5] font-sans p-4 relative overflow-hidden">
+      {/* Subtle bioluminescent ambient lighting */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[520px] h-[280px] bg-cyan-500/[0.07] rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 left-1/2 -translate-x-1/3 w-[360px] h-[200px] bg-indigo-500/[0.05] rounded-full blur-[100px] pointer-events-none" />
 
-      <div className="max-w-md w-full p-8 sm:p-10 bg-[#0e0e12] border border-white/[0.08] rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-2xl space-y-6 text-center relative z-10">
+      <div className="max-w-md w-full p-8 sm:p-10 specular-card rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.85)] backdrop-blur-2xl space-y-6 text-center relative z-10">
         <div>
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-zinc-800 to-zinc-950 flex items-center justify-center text-red-500 shadow-sm border border-white/[0.1] mx-auto mb-3.5 select-none">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-b from-zinc-800 to-zinc-950 flex items-center justify-center text-cyan-400 shadow-sm border border-cyan-500/30 mx-auto mb-3.5 select-none">
             <Sparkles className="w-5 h-5" />
           </div>
           <h1 className="text-xl font-semibold tracking-tight text-white flex items-center justify-center gap-2">
             <span>MailOps</span>
-            <span className="text-red-400 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-red-950/40 border border-red-500/20 tracking-wider">
+            <span className="text-indigo-300 text-[10px] tabular-mono font-medium px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 tracking-wider">
               AI
             </span>
           </h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Enterprise Communication & Work Intelligence Platform
+            Enterprise Communication & Work Intelligence Terminal
           </p>
         </div>
 
-        <div className="bg-[#0a0a0d] p-3.5 rounded-xl border border-white/[0.05] text-left text-xs space-y-1.5 text-zinc-300">
-          <div className="flex items-center gap-1.5 text-zinc-300 font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+        <div className="bg-[#09090b] p-3.5 rounded-xl border border-white/[0.06] text-left text-xs space-y-1.5 text-zinc-300">
+          <div className="flex items-center gap-2 text-zinc-200 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)]"></span>
             <span>Single Sign-On Ready</span>
           </div>
           <p className="text-zinc-500 leading-relaxed text-[11px]">
@@ -65,7 +66,7 @@ export const Login: React.FC = () => {
             clearError();
             login();
           }}
-          className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium text-xs sm:text-sm rounded-lg shadow-sm transition duration-150 active:scale-[0.98]"
+          className="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 bg-cyan-500 hover:bg-cyan-400 text-black font-semibold text-xs sm:text-sm rounded-lg shadow-[0_0_20px_-4px_rgba(6,182,212,0.45)] transition-all duration-200 ease-out active:scale-[0.99]"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path
@@ -90,16 +91,16 @@ export const Login: React.FC = () => {
 
         <div className="relative flex py-1 items-center">
           <div className="flex-grow border-t border-white/[0.06]"></div>
-          <span className="flex-shrink mx-3 text-[10px] uppercase tracking-wider text-zinc-500 font-mono">Or</span>
+          <span className="flex-shrink mx-3 text-[10px] uppercase tracking-wider text-zinc-500 tabular-mono">Or</span>
           <div className="flex-grow border-t border-white/[0.06]"></div>
         </div>
 
         <button
           onClick={() => loginDemo()}
           disabled={isLoading}
-          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-white/[0.14] text-zinc-300 hover:text-white font-medium text-xs sm:text-sm rounded-lg transition duration-150 shadow-sm active:scale-[0.98]"
+          className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] hover:border-cyan-500/35 text-zinc-300 hover:text-white font-medium text-xs sm:text-sm rounded-lg transition-all duration-200 ease-out shadow-sm active:scale-[0.99]"
         >
-          <Zap className="w-3.5 h-3.5 text-red-400" />
+          <Zap className="w-3.5 h-3.5 text-cyan-400" />
           <span>Launch Interactive Demo Showcase</span>
         </button>
       </div>

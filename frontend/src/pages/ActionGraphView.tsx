@@ -112,30 +112,30 @@ export const ActionGraphView: React.FC = () => {
           <button
             onClick={handleRebuildGraph}
             disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white shadow-sm transition disabled:opacity-50 active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] transition-all duration-200 disabled:opacity-50 active:scale-[0.99]"
             title="Scan all synced emails and actions to construct the dependency graph"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>{isLoading ? 'Syncing...' : 'Auto-Generate Graph'}</span>
           </button>
 
-          <div className="flex items-center gap-1 bg-[#121216] border border-white/[0.06] p-1 rounded-lg text-xs">
+          <div className="flex items-center gap-1 bg-[#09090b] border border-white/[0.06] p-1 rounded-lg text-xs">
             <button
               onClick={() => setViewMode('canvas')}
-              className={`px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1 ${
+              className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1 ${
                 viewMode === 'canvas'
-                  ? 'bg-white/[0.08] text-white border border-white/[0.12] shadow-sm font-semibold'
+                  ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
-              <Network className="w-3 h-3 text-red-400" />
+              <Network className="w-3 h-3 text-cyan-400" />
               <span>Canvas</span>
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1 ${
+              className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1 ${
                 viewMode === 'grid'
-                  ? 'bg-white/[0.08] text-white border border-white/[0.12] shadow-sm font-semibold'
+                  ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold'
                   : 'text-zinc-400 hover:text-white'
               }`}
             >
@@ -147,7 +147,7 @@ export const ActionGraphView: React.FC = () => {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 bg-[#0e0e12] border border-white/[0.07] p-3 rounded-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 specular-card p-3 rounded-xl">
         <div className="flex flex-wrap items-center gap-1 text-xs">
           <span className="text-zinc-500 text-[10px] uppercase font-semibold tracking-wider mr-1">Filter:</span>
           {[
@@ -161,9 +161,9 @@ export const ActionGraphView: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => setNodeTypeFilter(cat.id)}
-              className={`px-2.5 py-1 rounded-md font-medium transition ${
+              className={`px-2.5 py-1 rounded-full font-medium transition-all duration-200 ${
                 nodeTypeFilter === cat.id
-                  ? 'bg-white/[0.08] text-white border border-white/[0.12] font-semibold shadow-sm'
+                  ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-semibold'
                   : 'bg-white/[0.02] text-zinc-400 hover:text-white border border-white/[0.05]'
               }`}
             >
@@ -174,16 +174,16 @@ export const ActionGraphView: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="w-3 h-3 text-zinc-500 absolute left-2.5 top-2" />
+            <Search className="w-3 h-3 text-zinc-500 absolute left-3 top-2" />
             <input
               type="text"
               placeholder="Search nodes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="bg-[#121216] border border-white/[0.07] rounded-lg text-xs pl-7 pr-3 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-red-500/60 w-44 transition"
+              className="bg-[#09090b] border border-white/[0.08] rounded-full text-xs pl-8 pr-3 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 w-44 transition"
             />
           </div>
-          <span className="text-[10px] text-zinc-500 font-mono px-2 py-0.5 rounded bg-white/[0.03] border border-white/[0.06] tabular-nums">
+          <span className="text-[10px] text-zinc-400 tabular-mono px-2 py-0.5 rounded bg-white/[0.03] border border-white/[0.06]">
             {filteredNodes.length}/{nodes.length}
           </span>
         </div>
@@ -191,8 +191,8 @@ export const ActionGraphView: React.FC = () => {
 
       {/* Visual Canvas or Empty State */}
       {nodes.length === 0 && !isLoading ? (
-        <div className="bg-[#0e0e12] border border-white/[0.07] rounded-xl p-10 text-center space-y-4 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
-          <div className="mx-auto w-12 h-12 rounded-xl bg-white/[0.03] border border-white/[0.07] flex items-center justify-center text-red-500">
+        <div className="specular-card rounded-xl p-10 text-center space-y-4">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-white/[0.03] border border-cyan-500/25 flex items-center justify-center text-cyan-400">
             <Network className="w-6 h-6" />
           </div>
           <div className="max-w-xl mx-auto space-y-1">
@@ -203,22 +203,22 @@ export const ActionGraphView: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 max-w-3xl mx-auto text-left pt-2">
-            <div className="bg-[#0a0a0d] p-3.5 rounded-lg border border-white/[0.06]">
-              <Zap className="w-4 h-4 text-red-400" />
+            <div className="bg-[#09090b] p-3.5 rounded-lg border border-white/[0.06]">
+              <Zap className="w-4 h-4 text-cyan-400" />
               <h4 className="text-xs font-medium text-zinc-200 mt-2">Action Dependencies</h4>
               <p className="text-[11px] text-zinc-500 mt-0.5">
                 Identifies which tasks depend on prerequisites before processing.
               </p>
             </div>
-            <div className="bg-[#0a0a0d] p-3.5 rounded-lg border border-white/[0.06]">
-              <Search className="w-4 h-4 text-zinc-400" />
+            <div className="bg-[#09090b] p-3.5 rounded-lg border border-white/[0.06]">
+              <Search className="w-4 h-4 text-indigo-400" />
               <h4 className="text-xs font-medium text-zinc-200 mt-2">BFS Path Traversal</h4>
               <p className="text-[11px] text-zinc-500 mt-0.5">
                 Walks multi-hop dependency chains to find root-cause blockers.
               </p>
             </div>
-            <div className="bg-[#0a0a0d] p-3.5 rounded-lg border border-white/[0.06]">
-              <GitCommit className="w-4 h-4 text-red-400" />
+            <div className="bg-[#09090b] p-3.5 rounded-lg border border-white/[0.06]">
+              <GitCommit className="w-4 h-4 text-emerald-400" />
               <h4 className="text-xs font-medium text-zinc-200 mt-2">Stakeholder Mapping</h4>
               <p className="text-[11px] text-zinc-500 mt-0.5">
                 Links senders, recipients, and assignees directly to their tasks.
@@ -230,7 +230,7 @@ export const ActionGraphView: React.FC = () => {
             <button
               onClick={handleRebuildGraph}
               disabled={isLoading}
-              className="px-5 py-2 rounded-lg text-xs font-medium bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white shadow-sm transition inline-flex items-center gap-1.5 active:scale-95"
+              className="px-5 py-2 rounded-lg text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] transition-all duration-200 inline-flex items-center gap-1.5 active:scale-[0.99]"
             >
               <Zap className="w-3.5 h-3.5" />
               <span>Auto-Generate Action Graph from Mailbox</span>
@@ -256,13 +256,13 @@ export const ActionGraphView: React.FC = () => {
 
       {/* BFS Dependency Chain Resolution Drawer */}
       {dependencyChain && (
-        <div className="bg-[#0e0e12] border border-red-500/20 rounded-xl p-4 shadow-sm space-y-3 animate-fadeIn">
+        <div className="specular-card border-cyan-500/30 rounded-xl p-4 space-y-3 animate-fadeIn">
           <div className="flex items-center justify-between border-b border-white/[0.06] pb-2">
             <h3 className="text-xs font-semibold text-white tracking-tight flex items-center gap-1.5">
-              <Network className="w-3.5 h-3.5 text-red-400" />
+              <Network className="w-3.5 h-3.5 text-cyan-400" />
               <span>BFS Dependency Chain Resolution</span>
             </h3>
-            <span className="text-[10px] bg-red-950/40 text-red-400 font-mono px-2 py-0.5 rounded-full border border-red-500/20">
+            <span className="text-[10px] bg-cyan-500/15 text-cyan-300 tabular-mono px-2 py-0.5 rounded-full border border-cyan-500/30">
               Action: {dependencyChain.action_label}
             </span>
           </div>
@@ -277,8 +277,8 @@ export const ActionGraphView: React.FC = () => {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {dependencyChain.blocking_nodes.map((node) => (
-                  <div key={node.id} className="bg-[#0a0a0d] p-3 rounded-lg border border-white/[0.05] space-y-0.5">
-                    <span className="text-[10px] font-mono text-red-400 uppercase tracking-wider block">
+                  <div key={node.id} className="bg-[#09090b] p-3 rounded-lg border border-white/[0.05] space-y-0.5">
+                    <span className="text-[10px] tabular-mono text-cyan-400 uppercase tracking-wider block">
                       {node.node_type}
                     </span>
                     <p className="font-medium text-zinc-100">{node.label}</p>

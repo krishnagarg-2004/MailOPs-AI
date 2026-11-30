@@ -160,15 +160,15 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
   };
 
   return (
-    <div className="bg-[#0e0e12] border border-white/[0.07] rounded-xl p-4 sm:p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] space-y-4 text-[#ededed] font-sans">
+    <div className="specular-card rounded-xl p-4 sm:p-5 space-y-4 text-[#f4f4f5] font-sans">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-xs font-semibold tracking-tight text-white flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-red-400" />
+              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
               AI Copilot & Reply Workspace
             </h3>
-            <span className="text-[10px] bg-red-950/40 text-red-400 font-mono px-2 py-0.5 rounded-full border border-red-500/20">
+            <span className="text-[10px] bg-indigo-500/15 text-indigo-300 tabular-mono px-2 py-0.5 rounded-full border border-indigo-500/30">
               Copilot 2.0
             </span>
           </div>
@@ -179,7 +179,7 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Tone Selector Pills */}
-          <div className="flex items-center gap-1 bg-[#121216] p-1 rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-1 bg-[#09090b] p-1 rounded-lg border border-white/[0.06]">
             {(['PROFESSIONAL', 'CONCISE', 'URGENT', 'EMPATHETIC'] as ToneEnum[]).map((t) => (
               <button
                 key={t}
@@ -190,9 +190,9 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
                   }
                 }}
                 disabled={isLoading}
-                className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition ${
+                className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition-all duration-200 ${
                   tone === t
-                    ? 'bg-white/[0.08] text-white border border-white/[0.12] font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
+                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold'
                     : 'text-zinc-400 hover:text-white'
                 }`}
               >
@@ -204,7 +204,7 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
           <button
             onClick={handleGenerate}
             disabled={isLoading}
-            className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white px-3 py-1.5 rounded-lg transition font-medium disabled:opacity-50 shadow-sm flex items-center gap-1.5 active:scale-95"
+            className="text-xs bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 ease-out disabled:opacity-50 shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] flex items-center gap-1.5 active:scale-[0.99]"
           >
             {isLoading ? (
               <>
@@ -222,11 +222,11 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
       </div>
 
       {requiresComposeConsent && (
-        <div className="bg-red-950/30 border border-red-500/20 p-3 rounded-lg text-xs text-red-300 flex items-center justify-between">
+        <div className="bg-amber-950/30 border border-amber-500/30 p-3 rounded-lg text-xs text-amber-200 flex items-center justify-between">
           <span>Gmail compose scope is required to sync or send emails.</span>
           <a
             href={`${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1/auth/google/authorize-compose`}
-            className="bg-red-600 hover:bg-red-500 text-white font-medium px-3 py-1 rounded-md transition ml-2 shadow-sm text-xs"
+            className="bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-3 py-1 rounded-md transition ml-2 shadow-sm text-xs"
           >
             Authorize Scope
           </a>
@@ -235,16 +235,16 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
 
       {draft ? (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs text-zinc-400 bg-[#0a0a0d] px-3 py-2 rounded-lg border border-white/[0.05]">
+          <div className="flex items-center justify-between text-xs text-zinc-400 bg-[#09090b] px-3 py-2 rounded-lg border border-white/[0.05]">
             <span>
               Status:{' '}
-              <strong className="text-red-400 uppercase font-mono tracking-wider">
+              <strong className="text-cyan-300 uppercase tabular-mono tracking-wider">
                 {draft.status}
               </strong>
             </span>
             <span>
               Recipient:{' '}
-              <strong className="text-zinc-200 font-mono">
+              <strong className="text-zinc-200 tabular-mono">
                 {draft.recipient_email}
               </strong>
             </span>
@@ -262,12 +262,12 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
                   setSubject(e.target.value);
                   setIsEditing(true);
                 }}
-                className="w-full bg-[#0a0a0d] border border-white/[0.07] rounded-lg text-xs p-2.5 text-white focus:outline-none focus:border-red-500/60 transition"
+                className="w-full bg-[#09090b] border border-white/[0.08] rounded-lg text-xs p-2.5 text-white focus:outline-none focus:border-cyan-500/60 transition"
               />
             </div>
 
             {/* Rich-Text Formatting Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-1.5 bg-[#121216] p-2 rounded-t-lg border border-white/[0.06] border-b-0">
+            <div className="flex flex-wrap items-center justify-between gap-1.5 bg-[#0c0c0f] p-2 rounded-t-lg border border-white/[0.06] border-b-0">
               <div className="flex items-center gap-1">
                 <button
                   type="button"
@@ -330,7 +330,7 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
                 <button
                   type="button"
                   onClick={() => insertQuickSnippet("The proposed invoice items have been reviewed and approved for processing.")}
-                  className="text-[10px] bg-red-950/40 hover:bg-red-900/40 text-red-300 border border-red-500/20 px-2.5 py-1 rounded-md transition"
+                  className="text-[10px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25 px-2.5 py-1 rounded-md transition"
                 >
                   + Approve
                 </button>
@@ -348,28 +348,28 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
                   setBodyText(e.target.value);
                   setIsEditing(true);
                 }}
-                className="w-full bg-[#0a0a0d] border border-white/[0.07] rounded-b-lg text-xs p-3 text-white focus:outline-none focus:border-red-500/60 font-mono leading-relaxed"
+                className="w-full bg-[#09090b] border border-white/[0.08] rounded-b-lg text-xs p-3 text-white focus:outline-none focus:border-cyan-500/60 font-mono leading-relaxed"
                 placeholder="Draft body content with AI copilot assistance..."
               />
 
               {/* Ghost-Text Autocomplete Floating Badge */}
               {ghostSuggestion && (
-                <div className="mt-1.5 flex items-center justify-between bg-red-950/40 border border-red-500/20 px-3 py-1.5 rounded-lg text-xs text-red-200 animate-fadeIn">
+                <div className="mt-1.5 flex items-center justify-between bg-indigo-500/10 border border-indigo-500/30 px-3 py-1.5 rounded-lg text-xs text-indigo-200 animate-fadeIn">
                   <div className="flex items-center gap-2 truncate max-w-[80%]">
-                    <span className="text-[10px] uppercase font-mono font-bold text-red-400 bg-red-950/80 px-1.5 py-0.5 rounded border border-red-800/60">
+                    <span className="text-[10px] uppercase tabular-mono font-bold text-indigo-300 bg-indigo-500/20 px-1.5 py-0.5 rounded border border-indigo-500/30">
                       Tab Auto
                     </span>
-                    <span className="italic text-red-300 truncate">
+                    <span className="italic text-indigo-200 truncate">
                       "{ghostSuggestion.trim()}"
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={acceptGhostSuggestion}
-                    className="text-[11px] bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium px-2.5 py-1 rounded-md transition shrink-0 ml-2 shadow-sm active:scale-95 flex items-center gap-1"
+                    className="text-[11px] bg-indigo-500 hover:bg-indigo-400 text-white font-medium px-2.5 py-1 rounded-md transition shrink-0 ml-2 shadow-sm active:scale-[0.99] flex items-center gap-1"
                   >
                     <span>Accept</span>
-                    <kbd className="text-[9px] bg-white/[0.2] px-1 py-0.2 rounded font-mono">Tab</kbd>
+                    <kbd className="text-[9px] bg-white/[0.2] px-1 py-0.2 rounded tabular-mono">Tab</kbd>
                   </button>
                 </div>
               )}
@@ -377,9 +377,9 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
           </div>
 
           {draft.rationale_and_provenance && draft.rationale_and_provenance.length > 0 && (
-            <div className="bg-[#0a0a0d] border border-white/[0.05] rounded-lg p-3 space-y-1 text-xs">
+            <div className="bg-[#09090b] border border-white/[0.05] rounded-lg p-3 space-y-1 text-xs">
               <span className="font-medium text-zinc-300 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
                 AI Context Rationale & Provenance:
               </span>
               <ul className="list-disc list-inside text-zinc-400 space-y-0.5">
@@ -396,7 +396,7 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3">
             <button
               onClick={onDiscardDraft}
-              className="text-xs text-zinc-400 hover:text-red-400 border border-white/[0.06] hover:border-red-500/30 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
+              className="text-xs text-zinc-400 hover:text-rose-400 border border-white/[0.06] hover:border-rose-500/30 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
             >
               <Trash2 className="w-3 h-3" />
               <span>Discard</span>
@@ -416,16 +416,16 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
               <button
                 onClick={onSyncGmail}
                 disabled={requiresComposeConsent}
-                className="text-xs bg-[#121216] text-zinc-300 border border-white/[0.08] hover:border-white/[0.14] hover:text-white px-3 py-1.5 rounded-lg transition font-medium disabled:opacity-50 flex items-center gap-1.5"
+                className="text-xs bg-white/[0.03] text-zinc-300 border border-white/[0.08] hover:border-cyan-500/35 hover:text-white px-3 py-1.5 rounded-lg transition-all duration-200 font-medium disabled:opacity-50 flex items-center gap-1.5"
               >
-                <Mail className="w-3 h-3 text-zinc-400" />
+                <Mail className="w-3 h-3 text-cyan-400" />
                 <span>Sync to Gmail</span>
               </button>
 
               <button
                 onClick={onSendEmail}
                 disabled={requiresComposeConsent}
-                className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white px-4 py-1.5 rounded-lg transition font-medium disabled:opacity-50 shadow-sm flex items-center gap-1.5 active:scale-95"
+                className="text-xs bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-4 py-1.5 rounded-lg transition-all duration-200 disabled:opacity-50 shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] flex items-center gap-1.5 active:scale-[0.99]"
               >
                 <Send className="w-3 h-3" />
                 <span>Approve & Send</span>
@@ -436,7 +436,7 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
       ) : (
         <div className="text-center py-10 text-zinc-500 text-xs space-y-1.5">
           <p>No AI reply draft generated yet.</p>
-          <p>Click <strong className="text-red-400">Regenerate</strong> to generate a context-aware response.</p>
+          <p>Click <strong className="text-cyan-400">Regenerate</strong> to generate a context-aware response.</p>
         </div>
       )}
     </div>

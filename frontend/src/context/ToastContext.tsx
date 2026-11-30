@@ -134,11 +134,11 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           <div className="bg-[#0f0f12] border border-white/[0.09] text-[#ededed] shadow-[0_16px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)] rounded-xl max-w-md w-full p-5 space-y-3.5">
             <div className="flex items-center gap-2.5">
               {confirmation.isDanger ? (
-                <div className="w-7 h-7 rounded-lg bg-red-950/60 border border-red-500/30 flex items-center justify-center text-rose-400">
+                <div className="w-7 h-7 rounded-lg bg-rose-950/60 border border-rose-500/30 flex items-center justify-center text-rose-400">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
               ) : (
-                <div className="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-red-400">
+                <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
                   <Info className="w-4 h-4" />
                 </div>
               )}

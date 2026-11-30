@@ -156,25 +156,25 @@ export const DocumentsView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left Column: Attachment Browser */}
-        <div className="bg-[#0e0e12] border border-white/[0.07] rounded-xl p-3.5 space-y-3 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+        <div className="specular-card rounded-xl p-3.5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Attachments ({filteredAttachments.length})
             </h3>
-            <span className="text-[10px] text-zinc-500 font-mono px-2 py-0.5 rounded bg-white/[0.03] border border-white/[0.06] tabular-nums">
+            <span className="text-[10px] text-zinc-500 tabular-mono px-2 py-0.5 rounded bg-white/[0.03] border border-white/[0.06]">
               Total: {attachments.length}
             </span>
           </div>
 
           {/* Search Box */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-2.5" />
             <input
               type="text"
               placeholder="Search attachments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#121216] border border-white/[0.07] rounded-lg text-xs pl-8 pr-3 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-red-500/60 transition"
+              className="w-full bg-[#09090b] border border-white/[0.08] rounded-full text-xs pl-8 pr-3 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 transition"
             />
           </div>
 
@@ -184,9 +184,9 @@ export const DocumentsView: React.FC = () => {
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-2.5 py-1 rounded-md font-medium transition ${
+                className={`px-2.5 py-1 rounded-full font-medium transition-all duration-200 ${
                   categoryFilter === cat
-                    ? 'bg-white/[0.08] text-white border border-white/[0.12] font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
+                    ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-semibold'
                     : 'bg-white/[0.02] text-zinc-400 hover:text-white border border-white/[0.05]'
                 }`}
               >
@@ -197,7 +197,7 @@ export const DocumentsView: React.FC = () => {
 
           {isLoading ? (
             <div className="text-xs text-zinc-500 py-12 text-center space-y-2">
-              <span className="w-3.5 h-3.5 border-2 border-red-500 border-t-transparent rounded-full animate-spin inline-block"></span>
+              <span className="w-3.5 h-3.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin inline-block"></span>
               <p>Loading attachments...</p>
             </div>
           ) : filteredAttachments.length === 0 ? (
@@ -208,21 +208,21 @@ export const DocumentsView: React.FC = () => {
                 <div
                   key={att.id}
                   onClick={() => handleSelectAttachment(att)}
-                  className={`p-2.5 rounded-lg border cursor-pointer transition-all duration-150 ${
+                  className={`p-2.5 rounded-lg border cursor-pointer transition-all duration-200 active:scale-[0.99] ${
                     selectedAttachment?.id === att.id
-                      ? 'bg-[#15151b] border-l-2 border-l-red-500 border-t-white/[0.1] border-r-white/[0.1] border-b-white/[0.1] shadow-sm'
-                      : 'bg-[#0a0a0d] border-white/[0.05] hover:border-white/[0.1] hover:bg-white/[0.03]'
+                      ? 'bg-cyan-500/[0.08] border-l-2 border-l-cyan-400 border-t-cyan-500/20 border-r-cyan-500/20 border-b-cyan-500/20 shadow-sm'
+                      : 'bg-[#09090b] border-white/[0.05] hover:border-cyan-500/30 hover:bg-white/[0.03]'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs mb-0.5">
                     <span className="font-medium text-zinc-200 truncate max-w-[170px]">
                       {att.filename}
                     </span>
-                    <span className="text-[10px] text-zinc-500 font-mono tabular-nums">
+                    <span className="text-[10px] text-zinc-500 tabular-mono">
                       {(att.size_bytes / 1024).toFixed(1)} KB
                     </span>
                   </div>
-                  <p className="text-[10px] text-zinc-500 font-mono truncate">
+                  <p className="text-[10px] text-zinc-500 tabular-mono truncate">
                     {att.mime_type}
                   </p>
                 </div>
@@ -242,8 +242,8 @@ export const DocumentsView: React.FC = () => {
               onTriggerBusinessAnalysis={handleAnalyzeBusinessDoc}
             />
           ) : (
-            <div className="bg-[#0e0e12] border border-white/[0.07] rounded-xl p-16 text-center text-xs text-zinc-500 space-y-2.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
-              <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto text-zinc-500">
+            <div className="specular-card rounded-xl p-16 text-center text-xs text-zinc-500 space-y-2.5">
+              <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center mx-auto text-cyan-400">
                 <FileText className="w-5 h-5" />
               </div>
               <p>Select an attachment to view extracted OCR page text or run business metadata extraction.</p>

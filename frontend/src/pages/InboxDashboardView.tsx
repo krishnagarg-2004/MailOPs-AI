@@ -452,14 +452,14 @@ export const InboxDashboardView: React.FC = () => {
   return (
     <div className="flex flex-col h-[calc(100vh-5.5rem)] font-sans">
       {/* Top Bar with View Controls, Hotkeys & Export */}
-      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-3.5 shrink-0">
+      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3 mb-4 shrink-0">
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-white tracking-tight">
               Work Intelligence & Mailbox Workspace
             </h2>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.08] tracking-wider">
-              Superhuman Mode
+            <span className="text-[10px] tabular-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25 tracking-wider">
+              TERMINAL
             </span>
           </div>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -470,7 +470,7 @@ export const InboxDashboardView: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShowShortcutsModal(true)}
-            className="text-xs bg-[#121216] hover:bg-[#16161c] text-zinc-400 hover:text-white border border-white/[0.08] px-2.5 py-1.5 rounded-lg transition font-mono flex items-center gap-1.5 active:scale-95 shadow-sm"
+            className="text-xs bg-white/[0.03] hover:bg-white/[0.06] text-zinc-400 hover:text-white border border-white/[0.08] hover:border-cyan-500/35 px-2.5 py-1.5 rounded-lg transition-all duration-200 ease-out tabular-mono flex items-center gap-1.5 active:scale-[0.99]"
             title="View keyboard hotkeys (?)"
           >
             <Keyboard className="w-3.5 h-3.5 text-zinc-400" />
@@ -481,18 +481,18 @@ export const InboxDashboardView: React.FC = () => {
           <button
             onClick={handleOpenDigest}
             disabled={isExporting}
-            className="flex items-center gap-1.5 text-xs bg-[#121216] hover:bg-[#16161c] text-zinc-300 hover:text-red-400 border border-white/[0.08] px-3 py-1.5 rounded-lg transition font-medium active:scale-95 shadow-sm"
+            className="flex items-center gap-1.5 text-xs bg-white/[0.03] hover:bg-white/[0.06] text-zinc-300 hover:text-cyan-300 border border-white/[0.08] hover:border-cyan-500/35 px-3 py-1.5 rounded-lg transition-all duration-200 ease-out font-medium active:scale-[0.99]"
           >
-            <BarChart3 className="w-3.5 h-3.5 text-zinc-400" />
+            <BarChart3 className="w-3.5 h-3.5 text-cyan-400" />
             <span className="hidden sm:inline">Executive Digest</span>
           </button>
 
           <button
             onClick={() => setIsInspectorOpen(!isInspectorOpen)}
-            className={`text-xs px-3 py-1.5 rounded-lg border transition font-medium active:scale-95 shadow-sm ${
+            className={`text-xs px-3 py-1.5 rounded-lg border transition-all duration-200 ease-out font-medium active:scale-[0.99] ${
               isInspectorOpen
-                ? 'bg-red-950/40 text-red-400 border-red-500/30'
-                : 'bg-[#121216] text-zinc-400 border-white/[0.08] hover:text-white'
+                ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35'
+                : 'bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white'
             }`}
           >
             {isInspectorOpen ? 'Hide Inspector (x)' : 'Show Inspector (x)'}
@@ -500,20 +500,20 @@ export const InboxDashboardView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3-Pane Split Layout Grid */}
-      <div className="flex-1 grid grid-cols-12 gap-3.5 min-h-0 overflow-hidden">
+      {/* 3-Pane Bento Split Layout Grid */}
+      <div className="flex-1 grid grid-cols-12 gap-4 min-h-0 overflow-hidden">
         {/* Pane 1: Left Thread Navigator (3 cols) */}
-        <div className="col-span-12 md:col-span-4 lg:col-span-3 flex flex-col bg-[#0e0e12] border border-white/[0.07] rounded-xl overflow-hidden min-h-0 min-w-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+        <div className="col-span-12 md:col-span-4 lg:col-span-3 flex flex-col specular-card rounded-xl overflow-hidden min-h-0 min-w-0">
           {/* Search & Filter Header */}
-          <div className="p-2.5 border-b border-white/[0.06] space-y-2 bg-[#0c0c0f]">
+          <div className="p-2.5 border-b border-white/[0.06] space-y-2 bg-[#0a0a0c]">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-2.5 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-2.5" />
               <input
                 type="text"
                 placeholder="Search threads..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#121216] border border-white/[0.07] rounded-lg text-xs pl-8 pr-3 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-red-500/60 transition"
+                className="w-full bg-white/[0.03] border border-white/[0.08] rounded-full text-xs pl-8 pr-3 py-1.5 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/30 transition-all duration-200"
               />
             </div>
             <div className="flex items-center gap-1 text-[10px]">
@@ -521,26 +521,26 @@ export const InboxDashboardView: React.FC = () => {
                 <button
                   key={mode}
                   onClick={() => setFilterMode(mode)}
-                  className={`px-2.5 py-1 rounded-md font-medium transition ${
+                  className={`px-2.5 py-1 rounded-full font-medium transition-all duration-200 ease-out ${
                     filterMode === mode
-                      ? 'bg-white/[0.08] text-white border border-white/[0.12] font-semibold shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
+                      ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-semibold'
                       : 'bg-white/[0.02] text-zinc-400 hover:text-zinc-200 border border-white/[0.05]'
                   }`}
                 >
                   {mode}
                 </button>
               ))}
-              <span className="ml-auto text-zinc-400 font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.06] tabular-nums">
+              <span className="ml-auto text-zinc-400 tabular-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.03] border border-white/[0.06]">
                 {filteredThreads.length}
               </span>
             </div>
           </div>
 
           {/* Thread List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-white/[0.03] p-1.5 space-y-0.5">
+          <div className="flex-1 overflow-y-auto divide-y divide-white/[0.04] p-1.5 space-y-0.5">
             {isLoadingThreads ? (
               <div className="text-xs text-zinc-500 py-16 text-center space-y-2">
-                <span className="w-3.5 h-3.5 border-2 border-red-500 border-t-transparent rounded-full animate-spin inline-block"></span>
+                <span className="w-3.5 h-3.5 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin inline-block"></span>
                 <p>Loading mailbox threads...</p>
               </div>
             ) : filteredThreads.length === 0 ? (
@@ -553,7 +553,7 @@ export const InboxDashboardView: React.FC = () => {
                       fetchThreads(threadLimitRef.current);
                     } catch {}
                   }}
-                  className="text-xs text-red-400 underline hover:text-red-300 font-medium"
+                  className="text-xs text-cyan-400 underline hover:text-cyan-300 font-medium"
                 >
                   Load Demo Mailbox
                 </button>
@@ -571,9 +571,9 @@ export const InboxDashboardView: React.FC = () => {
                       selectedThreadIdRef.current = t.id;
                       if (t.messages.length > 0) handleSelectMessage(t.messages[0]);
                     }}
-                    className={`thread-item-contain p-2.5 rounded-lg cursor-pointer transition-all duration-150 text-left border ${
+                    className={`thread-item-contain p-2.5 rounded-lg cursor-pointer transition-all duration-200 ease-out text-left border active:scale-[0.99] ${
                       isSelected
-                        ? 'bg-[#15151b] border-l-2 border-l-red-500 border-t-white/[0.1] border-r-white/[0.1] border-b-white/[0.1] shadow-sm'
+                        ? 'bg-cyan-500/[0.08] border-l-2 border-l-cyan-400 border-t-cyan-500/20 border-r-cyan-500/20 border-b-cyan-500/20 shadow-sm'
                         : 'bg-transparent border-transparent hover:bg-white/[0.03] hover:border-white/[0.06]'
                     }`}
                   >
@@ -581,7 +581,7 @@ export const InboxDashboardView: React.FC = () => {
                       <span className="font-medium text-zinc-200 truncate max-w-[140px]">
                         {firstMsg?.sender?.split('<')[0]?.trim() || 'Unknown'}
                       </span>
-                      <span className="text-[10px] bg-white/[0.04] text-zinc-400 px-1.5 py-0.5 rounded font-mono border border-white/[0.06] tabular-nums">
+                      <span className="text-[10px] bg-white/[0.04] text-zinc-400 px-1.5 py-0.5 rounded tabular-mono border border-white/[0.06]">
                         {t.messages.length} msg{t.messages.length > 1 ? 's' : ''}
                       </span>
                     </div>
@@ -602,16 +602,16 @@ export const InboxDashboardView: React.FC = () => {
                 <button
                   onClick={handleLoadOlderEmails}
                   disabled={isSyncing || isLoadingOlder}
-                  className={`w-full py-1.5 px-3 text-xs font-medium rounded-lg border transition-all duration-150 flex items-center justify-center gap-1.5 shadow-sm ${
+                  className={`w-full py-1.5 px-3 text-xs font-medium rounded-lg border transition-all duration-200 ease-out flex items-center justify-center gap-1.5 shadow-sm ${
                     isSyncing || isLoadingOlder
                       ? 'border-white/[0.05] bg-white/[0.02] text-zinc-600 cursor-not-allowed'
-                      : 'border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] text-zinc-300 hover:text-white active:scale-[0.98]'
+                      : 'border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] hover:border-cyan-500/35 text-zinc-300 hover:text-white active:scale-[0.99]'
                   }`}
                   title={isSyncing ? 'Mailbox synchronization in progress...' : 'Fetch older emails from your Gmail archive'}
                 >
                   {isSyncing || isLoadingOlder ? (
                     <>
-                      <span className="w-3 h-3 border-2 border-red-500 border-t-transparent rounded-full animate-spin"></span>
+                      <span className="w-3 h-3 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin"></span>
                       <span>{syncProgressMsg || 'Syncing Mailbox...'}</span>
                     </>
                   ) : (
@@ -630,18 +630,18 @@ export const InboxDashboardView: React.FC = () => {
         <div
           className={`${
             isInspectorOpen ? 'col-span-12 md:col-span-8 lg:col-span-5' : 'col-span-12 md:col-span-8 lg:col-span-9'
-          } flex flex-col bg-[#0e0e12] border border-white/[0.07] rounded-xl overflow-hidden min-h-0 min-w-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]`}
+          } flex flex-col specular-card rounded-xl overflow-hidden min-h-0 min-w-0`}
         >
           {selectedMessage ? (
             <div className="flex flex-col h-full min-h-0">
               {/* Message Header & Action Toolbar */}
-              <div className="p-3.5 border-b border-white/[0.06] bg-[#0c0c0f] flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="p-3.5 border-b border-white/[0.06] bg-[#0a0a0c] flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="min-w-0">
                   <h3 className="text-sm font-semibold text-white truncate tracking-tight">
                     {selectedMessage.subject || 'No Subject'}
                   </h3>
                   <div className="flex items-center gap-2 mt-1 text-xs text-zinc-400">
-                    <div className="w-5 h-5 rounded-full bg-gradient-to-b from-zinc-700 to-zinc-900 text-zinc-200 border border-white/[0.1] flex items-center justify-center font-bold text-[10px] select-none">
+                    <div className="w-5 h-5 rounded-full bg-gradient-to-b from-zinc-700 to-zinc-900 text-cyan-300 border border-cyan-500/25 flex items-center justify-center font-bold text-[10px] select-none">
                       {selectedMessage.sender?.[0]?.toUpperCase() || 'U'}
                     </div>
                     <span className="truncate text-zinc-300">{selectedMessage.sender}</span>
@@ -658,7 +658,7 @@ export const InboxDashboardView: React.FC = () => {
                   <button
                     onClick={() => handleTriggerAnalysis(false)}
                     disabled={isAnalyzing}
-                    className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium px-3 py-1.5 rounded-lg transition duration-150 disabled:opacity-50 shadow-sm active:scale-95 flex items-center gap-1.5"
+                    className="text-xs bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-3 py-1.5 rounded-lg transition-all duration-200 ease-out disabled:opacity-50 shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] active:scale-[0.99] flex items-center gap-1.5"
                     title="Run Gemini analysis (Hot-key: a)"
                   >
                     <Sparkles className="w-3 h-3" />
@@ -675,10 +675,10 @@ export const InboxDashboardView: React.FC = () => {
                       }
                     }}
                     disabled={isDrafting}
-                    className="text-xs bg-[#121216] hover:bg-[#16161c] text-zinc-300 hover:text-white border border-white/[0.08] hover:border-white/[0.14] px-3 py-1.5 rounded-lg transition font-medium active:scale-95 flex items-center gap-1.5"
+                    className="text-xs bg-white/[0.03] hover:bg-white/[0.06] text-zinc-200 hover:text-white border border-white/[0.08] hover:border-indigo-500/40 px-3 py-1.5 rounded-lg transition-all duration-200 ease-out font-medium active:scale-[0.99] flex items-center gap-1.5"
                     title="Open AI Copilot (Hot-key: r)"
                   >
-                    <Reply className="w-3 h-3 text-red-400" />
+                    <Reply className="w-3 h-3 text-indigo-400" />
                     <span>{isDrafting ? 'Drafting...' : 'Reply (r)'}</span>
                   </button>
                 </div>
@@ -719,274 +719,257 @@ export const InboxDashboardView: React.FC = () => {
                 <Mail className="w-5 h-5" />
               </div>
               <p className="text-zinc-400">Select an email thread from the left or press <kbd className="px-1 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300 font-mono">j</kbd> / <kbd className="px-1 py-0.5 rounded bg-white/[0.05] border border-white/[0.08] text-zinc-300 font-mono">k</kbd> to navigate.</p>
-              <button
-                onClick={async () => {
-                  try {
-                    await api.seedDemoData();
-                    fetchThreads(threadLimitRef.current);
-                  } catch {}
-                }}
-                className="text-xs bg-white/[0.03] hover:bg-white/[0.06] text-red-400 border border-white/[0.08] px-3 py-1.5 rounded-lg transition"
-              >
-                Load Sample Enterprise Mailbox
-              </button>
+                <button
+                  onClick={async () => {
+                    try {
+                      await api.seedDemoData();
+                      fetchThreads(threadLimitRef.current);
+                    } catch {}
+                  }}
+                  className="text-xs bg-white/[0.03] hover:bg-white/[0.06] text-cyan-400 border border-white/[0.08] hover:border-cyan-500/35 px-3 py-1.5 rounded-lg transition-all duration-200"
+                >
+                  Load Sample Enterprise Mailbox
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Pane 3: Right Collapsible AI Work Intelligence Inspector & Copilot */}
+          {isInspectorOpen && (
+            <div className="col-span-12 lg:col-span-4 flex flex-col specular-card rounded-xl overflow-hidden min-h-0 min-w-0">
+              {/* Inspector Tab Selector */}
+              <div className="p-2 border-b border-white/[0.06] flex items-center justify-between bg-[#0a0a0c] shrink-0">
+                <div className="flex items-center gap-1 bg-white/[0.03] p-1 rounded-lg border border-white/[0.06]">
+                  <button
+                    onClick={() => setActiveInspectorTab('INTELLIGENCE')}
+                    className={`text-xs px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1.5 ${
+                      activeInspectorTab === 'INTELLIGENCE'
+                        ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm font-semibold'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <Sparkles className="w-3 h-3 text-cyan-400" />
+                    <span>Intelligence</span>
+                  </button>
+                  <button
+                    onClick={() => setActiveInspectorTab('COPILOT')}
+                    className={`text-xs px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1.5 ${
+                      activeInspectorTab === 'COPILOT'
+                        ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 shadow-sm font-semibold'
+                        : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    <Bot className="w-3 h-3 text-indigo-400" />
+                    <span>Copilot Reply</span>
+                  </button>
+                </div>
+
+                <button
+                  onClick={() => setIsInspectorOpen(false)}
+                  title="Collapse Inspector (x)"
+                  className="text-zinc-500 hover:text-white text-xs p-1.5 rounded-lg hover:bg-white/[0.05] transition"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Inspector Tab Content */}
+              <div className="flex-1 p-3.5 overflow-y-auto space-y-3.5">
+                {activeInspectorTab === 'INTELLIGENCE' ? (
+                  analysis ? (
+                    <EmailAnalysisCard
+                      analysis={analysis}
+                      onActionStatusChange={handleActionStatusChange}
+                      onReanalyze={() => handleTriggerAnalysis(true)}
+                      isReanalyzing={isAnalyzing}
+                    />
+                  ) : (
+                    <div className="text-center py-16 text-zinc-500 text-xs space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-zinc-500 mx-auto">
+                        <Sparkles className="w-5 h-5 text-cyan-400" />
+                      </div>
+                      <p className="text-zinc-400">No AI intelligence extraction generated for this email yet.</p>
+                      <button
+                        onClick={() => handleTriggerAnalysis(false)}
+                        disabled={isAnalyzing}
+                        className="text-xs bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-3.5 py-1.5 rounded-lg transition-all duration-200 ease-out disabled:opacity-50 shadow-[0_0_16px_-4px_rgba(6,182,212,0.45)] active:scale-[0.99] flex items-center gap-1.5 mx-auto"
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>{isAnalyzing ? 'Extracting...' : 'Analyze with Gemini (a)'}</span>
+                      </button>
+                    </div>
+                  )
+                ) : (
+                  <ReplyDraftWidget
+                    draft={draft}
+                    onGenerateDraft={handleGenerateReply}
+                    onSaveEdits={handleSaveDraftEdits}
+                    onSyncGmail={handleSyncGmailDraft}
+                    onSendEmail={handleSendReplyEmail}
+                    onDiscardDraft={handleDiscardDraft}
+                    isLoading={isDrafting}
+                    requiresComposeConsent={requiresComposeConsent}
+                  />
+                )}
+              </div>
             </div>
           )}
         </div>
 
-        {/* Pane 3: Right Collapsible AI Work Intelligence Inspector & Copilot */}
-        {isInspectorOpen && (
-          <div className="col-span-12 lg:col-span-4 flex flex-col bg-[#0e0e12] border border-white/[0.07] rounded-xl overflow-hidden min-h-0 min-w-0 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
-            {/* Inspector Tab Selector */}
-            <div className="p-2 border-b border-white/[0.06] flex items-center justify-between bg-[#0c0c0f] shrink-0">
-              <div className="flex items-center gap-1 bg-[#121216] p-1 rounded-lg border border-white/[0.06]">
+        {/* Keyboard Shortcuts Modal */}
+        {showShortcutsModal && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div className="specular-card rounded-xl max-w-md w-full p-4 shadow-2xl space-y-3 animate-fadeIn">
+              <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Keyboard className="w-4 h-4 text-cyan-400" />
+                  <h3 className="text-xs font-semibold text-white tracking-tight">Keyboard Navigation Shortcuts</h3>
+                </div>
                 <button
-                  onClick={() => setActiveInspectorTab('INTELLIGENCE')}
-                  className={`text-xs px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1.5 ${
-                    activeInspectorTab === 'INTELLIGENCE'
-                      ? 'bg-white/[0.08] text-white border border-white/[0.12] shadow-sm font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
+                  onClick={() => setShowShortcutsModal(false)}
+                  className="text-zinc-500 hover:text-white p-1 rounded-md transition"
                 >
-                  <Sparkles className="w-3 h-3 text-red-400" />
-                  <span>Intelligence</span>
-                </button>
-                <button
-                  onClick={() => setActiveInspectorTab('COPILOT')}
-                  className={`text-xs px-2.5 py-1 rounded-md font-medium transition flex items-center gap-1.5 ${
-                    activeInspectorTab === 'COPILOT'
-                      ? 'bg-white/[0.08] text-white border border-white/[0.12] shadow-sm font-semibold'
-                      : 'text-zinc-400 hover:text-zinc-200'
-                  }`}
-                >
-                  <Bot className="w-3 h-3 text-red-400" />
-                  <span>Copilot Reply</span>
+                  <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              <button
-                onClick={() => setIsInspectorOpen(false)}
-                title="Collapse Inspector (x)"
-                className="text-zinc-500 hover:text-white text-xs p-1.5 rounded-lg hover:bg-white/[0.05] transition"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Inspector Tab Content */}
-            <div className="flex-1 p-3.5 overflow-y-auto space-y-3.5">
-              {activeInspectorTab === 'INTELLIGENCE' ? (
-                analysis ? (
-                  <EmailAnalysisCard
-                    analysis={analysis}
-                    onActionStatusChange={handleActionStatusChange}
-                    onReanalyze={() => handleTriggerAnalysis(true)}
-                    isReanalyzing={isAnalyzing}
-                  />
-                ) : (
-                  <div className="text-center py-16 text-zinc-500 text-xs space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/[0.06] flex items-center justify-center text-zinc-500 mx-auto">
-                      <Sparkles className="w-5 h-5 text-red-400" />
-                    </div>
-                    <p className="text-zinc-400">No AI intelligence extraction generated for this email yet.</p>
-                    <button
-                      onClick={() => handleTriggerAnalysis(false)}
-                      disabled={isAnalyzing}
-                      className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium px-3.5 py-1.5 rounded-lg transition disabled:opacity-50 shadow-sm active:scale-95 flex items-center gap-1.5 mx-auto"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      <span>{isAnalyzing ? 'Extracting...' : 'Analyze with Gemini (a)'}</span>
-                    </button>
+              <div className="space-y-1.5 text-xs">
+                {[
+                  ['Navigate down threads', 'j'],
+                  ['Navigate up threads', 'k'],
+                  ['Run Gemini AI analysis', 'a'],
+                  ['Focus AI Copilot Reply', 'r'],
+                  ['Toggle AI Inspector pane', 'x'],
+                  ['Open Command Palette', '⌘K'],
+                  ['Accept ghost autocomplete', 'Tab'],
+                  ['Show keyboard shortcuts', '?'],
+                ].map(([label, keyLabel]) => (
+                  <div key={keyLabel} className="flex items-center justify-between p-2 rounded-lg bg-[#09090b] border border-white/[0.05]">
+                    <span className="text-zinc-300">{label}</span>
+                    <kbd className="bg-white/[0.06] text-cyan-300 tabular-mono px-2 py-0.5 rounded border border-white/[0.08]">{keyLabel}</kbd>
                   </div>
-                )
-              ) : (
-                <ReplyDraftWidget
-                  draft={draft}
-                  onGenerateDraft={handleGenerateReply}
-                  onSaveEdits={handleSaveDraftEdits}
-                  onSyncGmail={handleSyncGmailDraft}
-                  onSendEmail={handleSendReplyEmail}
-                  onDiscardDraft={handleDiscardDraft}
-                  isLoading={isDrafting}
-                  requiresComposeConsent={requiresComposeConsent}
-                />
-              )}
+                ))}
+              </div>
             </div>
           </div>
         )}
-      </div>
 
-      {/* Keyboard Shortcuts Modal */}
-      {showShortcutsModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0f0f12] border border-white/[0.08] rounded-xl max-w-md w-full p-4 shadow-2xl space-y-3 animate-fadeIn">
-            <div className="flex items-center justify-between border-b border-white/[0.06] pb-2.5">
-              <div className="flex items-center gap-2">
-                <Keyboard className="w-4 h-4 text-red-400" />
-                <h3 className="text-xs font-semibold text-white tracking-tight">Keyboard Navigation Shortcuts</h3>
-              </div>
-              <button
-                onClick={() => setShowShortcutsModal(false)}
-                className="text-zinc-500 hover:text-white p-1 rounded-md transition"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Navigate down threads</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">j</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Navigate up threads</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">k</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Run Gemini AI analysis</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">a</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Focus AI Copilot Reply</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">r</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Toggle AI Inspector pane</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">x</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Open Command Palette</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">⌘K</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Accept ghost autocomplete</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">Tab</kbd>
-              </div>
-              <div className="flex items-center justify-between p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05]">
-                <span className="text-zinc-300">Show keyboard shortcuts</span>
-                <kbd className="bg-white/[0.06] text-red-400 font-mono px-2 py-0.5 rounded border border-white/[0.08]">?</kbd>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Executive Digest Modal */}
-      {showDigestModal && digestSummary && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0f0f12] border border-white/[0.08] rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
-            <div className="p-3.5 border-b border-white/[0.06] flex items-center justify-between bg-[#0c0c0f]">
-              <div>
-                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-red-400" />
-                  <span>Executive Intelligence Digest</span>
-                  <span className="text-[10px] bg-red-950/40 text-red-400 border border-red-500/30 px-2 py-0.5 rounded font-mono font-medium">
-                    REPORT
-                  </span>
-                </h3>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  Aggregated cross-mailbox KPIs, action item tracking, and strategic risk registry.
-                </p>
-              </div>
-              <button
-                onClick={() => setShowDigestModal(false)}
-                className="text-zinc-500 hover:text-white p-1 rounded-md transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 overflow-y-auto space-y-4 text-xs text-zinc-300">
-              {/* Metric KPI Tiles */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="bg-[#0a0a0d] p-3 rounded-lg border border-white/[0.06]">
-                  <span className="text-[10px] text-zinc-500 uppercase font-medium">Emails</span>
-                  <p className="text-base font-semibold text-white mt-0.5 font-mono tabular-nums">{digestSummary.total_emails_analyzed}</p>
-                </div>
-                <div className="bg-[#0a0a0d] p-3 rounded-lg border border-white/[0.06]">
-                  <span className="text-[10px] text-zinc-500 uppercase font-medium">Pending Actions</span>
-                  <p className="text-base font-semibold text-red-400 mt-0.5 font-mono tabular-nums">{digestSummary.pending_actions}</p>
-                </div>
-                <div className="bg-[#0a0a0d] p-3 rounded-lg border border-white/[0.06]">
-                  <span className="text-[10px] text-zinc-500 uppercase font-medium">High Risks</span>
-                  <p className="text-base font-semibold text-rose-500 mt-0.5 font-mono tabular-nums">{digestSummary.high_severity_risks}</p>
-                </div>
-                <div className="bg-[#0a0a0d] p-3 rounded-lg border border-white/[0.06]">
-                  <span className="text-[10px] text-zinc-500 uppercase font-medium">Financial Total</span>
-                  <p className="text-base font-semibold text-white mt-0.5 font-mono tabular-nums">
-                    ${digestSummary.total_financial_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        {/* Executive Digest Modal */}
+        {showDigestModal && digestSummary && (
+          <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+            <div className="specular-card rounded-xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-fadeIn">
+              <div className="p-3.5 border-b border-white/[0.06] flex items-center justify-between bg-[#0a0a0c]">
+                <div>
+                  <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-cyan-400" />
+                    <span>Executive Intelligence Digest</span>
+                    <span className="text-[10px] bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded tabular-mono font-medium">
+                      REPORT
+                    </span>
+                  </h3>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    Aggregated cross-mailbox KPIs, action item tracking, and strategic risk registry.
                   </p>
                 </div>
+                <button
+                  onClick={() => setShowDigestModal(false)}
+                  className="text-zinc-500 hover:text-white p-1 rounded-md transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              {/* Priority Actions */}
-              <div className="space-y-1.5">
-                <h4 className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Priority Action Items</h4>
-                {digestSummary.top_actions?.length > 0 ? (
-                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
-                    {digestSummary.top_actions.map((act: any) => (
-                      <div key={act.id} className="p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05] flex items-center justify-between">
-                        <div className="truncate max-w-[70%]">
-                          <span className="font-medium text-white block truncate">{act.description}</span>
-                          <span className="text-[10px] text-zinc-500 font-mono">
-                            {act.assignee ? `Assigned to: ${act.assignee}` : 'Unassigned'}
-                            {act.due_date ? ` • Due: ${act.due_date.split('T')[0]}` : ''}
+              <div className="p-4 overflow-y-auto space-y-4 text-xs text-zinc-300">
+                {/* Metric KPI Tiles */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="bg-[#09090b] p-3 rounded-lg border border-white/[0.06]">
+                    <span className="text-[10px] text-zinc-500 uppercase font-medium">Emails</span>
+                    <p className="text-base font-semibold text-white mt-0.5 tabular-mono">{digestSummary.total_emails_analyzed}</p>
+                  </div>
+                  <div className="bg-[#09090b] p-3 rounded-lg border border-white/[0.06]">
+                    <span className="text-[10px] text-zinc-500 uppercase font-medium">Pending Actions</span>
+                    <p className="text-base font-semibold text-cyan-400 mt-0.5 tabular-mono">{digestSummary.pending_actions}</p>
+                  </div>
+                  <div className="bg-[#09090b] p-3 rounded-lg border border-white/[0.06]">
+                    <span className="text-[10px] text-zinc-500 uppercase font-medium">High Risks</span>
+                    <p className="text-base font-semibold text-rose-400 mt-0.5 tabular-mono">{digestSummary.high_severity_risks}</p>
+                  </div>
+                  <div className="bg-[#09090b] p-3 rounded-lg border border-white/[0.06]">
+                    <span className="text-[10px] text-zinc-500 uppercase font-medium">Financial Total</span>
+                    <p className="text-base font-semibold text-emerald-400 mt-0.5 tabular-mono">
+                      ${digestSummary.total_financial_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Priority Actions */}
+                <div className="space-y-1.5">
+                  <h4 className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Priority Action Items</h4>
+                  {digestSummary.top_actions?.length > 0 ? (
+                    <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                      {digestSummary.top_actions.map((act: any) => (
+                        <div key={act.id} className="p-2 rounded-lg bg-[#09090b] border border-white/[0.05] flex items-center justify-between">
+                          <div className="truncate max-w-[70%]">
+                            <span className="font-medium text-white block truncate">{act.description}</span>
+                            <span className="text-[10px] text-zinc-500 tabular-mono">
+                              {act.assignee ? `Assigned to: ${act.assignee}` : 'Unassigned'}
+                              {act.due_date ? ` • Due: ${act.due_date.split('T')[0]}` : ''}
+                            </span>
+                          </div>
+                          <span className="text-[10px] px-2 py-0.5 rounded tabular-mono font-medium bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
+                            {act.status}
                           </span>
                         </div>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-mono font-medium bg-white/[0.04] text-zinc-300 border border-white/[0.08]">
-                          {act.status}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-zinc-500 italic">No pending action items.</p>
-                )}
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-zinc-500 italic">No pending action items.</p>
+                  )}
+                </div>
+
+                {/* Active Risks */}
+                <div className="space-y-1.5">
+                  <h4 className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Active Business Risks</h4>
+                  {digestSummary.active_risks?.length > 0 ? (
+                    <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                      {digestSummary.active_risks.map((risk: any) => (
+                        <div key={risk.id} className="p-2 rounded-lg bg-[#09090b] border border-white/[0.05] flex items-center justify-between">
+                          <span className="font-medium text-white truncate max-w-[75%]">{risk.description}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded tabular-mono font-medium bg-rose-950/40 text-rose-400 border border-rose-500/20">
+                            {risk.severity_or_priority}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-zinc-500 italic">No active business risks recorded.</p>
+                  )}
+                </div>
               </div>
 
-              {/* Active Risks */}
-              <div className="space-y-1.5">
-                <h4 className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Active Business Risks</h4>
-                {digestSummary.active_risks?.length > 0 ? (
-                  <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
-                    {digestSummary.active_risks.map((risk: any) => (
-                      <div key={risk.id} className="p-2 rounded-lg bg-[#0a0a0d] border border-white/[0.05] flex items-center justify-between">
-                        <span className="font-medium text-white truncate max-w-[75%]">{risk.description}</span>
-                        <span className="text-[10px] px-2 py-0.5 rounded font-mono font-medium bg-red-950/40 text-rose-400 border border-red-500/20">
-                          {risk.severity_or_priority}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-zinc-500 italic">No active business risks recorded.</p>
-                )}
-              </div>
-            </div>
-
-            {/* Export Format Action Buttons */}
-            <div className="p-3 border-t border-white/[0.06] bg-[#0c0c0f] flex items-center justify-between">
-              <span className="text-xs text-zinc-400">Download formatted export:</span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handleDownloadExport('csv')}
-                  className="text-xs bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 px-3 py-1.5 rounded-lg border border-white/[0.08] transition font-medium flex items-center gap-1.5"
-                >
-                  <Download className="w-3 h-3 text-zinc-400" />
-                  <span>CSV</span>
-                </button>
-                <button
-                  onClick={() => handleDownloadExport('markdown')}
-                  className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white px-3.5 py-1.5 rounded-lg transition font-medium shadow-sm flex items-center gap-1.5"
-                >
-                  <Download className="w-3 h-3" />
-                  <span>Markdown</span>
-                </button>
+              {/* Export Format Action Buttons */}
+              <div className="p-3 border-t border-white/[0.06] bg-[#0a0a0c] flex items-center justify-between">
+                <span className="text-xs text-zinc-400">Download formatted export:</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleDownloadExport('csv')}
+                    className="text-xs bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 px-3 py-1.5 rounded-lg border border-white/[0.08] transition font-medium flex items-center gap-1.5"
+                  >
+                    <Download className="w-3 h-3 text-zinc-400" />
+                    <span>CSV</span>
+                  </button>
+                  <button
+                    onClick={() => handleDownloadExport('markdown')}
+                    className="text-xs bg-cyan-500 hover:bg-cyan-400 text-black font-semibold px-3.5 py-1.5 rounded-lg transition-all duration-200 shadow-sm flex items-center gap-1.5"
+                  >
+                    <Download className="w-3 h-3" />
+                    <span>Markdown</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
     </div>
   );
 };

@@ -375,7 +375,7 @@ def seed_demo_environment(
                     sentiment=tdata["sentiment"],
                     confidence_score=0.98,
                     rationale=tdata["rationale"],
-                    model_name="gemini-2.5-flash (demo)",
+                    model_name="gemini-3.5-flash (demo)",
                     prompt_version="1.0.0",
                     status="COMPLETED",
                 )

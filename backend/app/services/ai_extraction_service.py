@@ -56,6 +56,7 @@ class AIExtractionService:
         source_text = email_message.body_plain or email_message.snippet or ""
 
         # 4. Invoke LLM provider (with robust fallback)
+        used_model_name = self.provider.model_name
         try:
             result = await self.provider.extract_email_intelligence(
                 subject=email_message.subject,
@@ -67,6 +68,7 @@ class AIExtractionService:
             try:
                 from backend.app.ai.provider import MockAIProvider
                 fallback_provider = MockAIProvider()
+                used_model_name = fallback_provider.model_name
                 result = await fallback_provider.extract_email_intelligence(
                     subject=email_message.subject,
                     body=source_text,
@@ -159,7 +161,7 @@ class AIExtractionService:
             sentiment=result.sentiment.value if hasattr(result.sentiment, "value") else str(result.sentiment),
             confidence_score=result.confidence_score,
             rationale=result.rationale,
-            model_name=self.provider.model_name,
+            model_name=used_model_name,
             prompt_version=PROMPT_VERSION,
             extracted_items=items_to_save,
             status="COMPLETED",

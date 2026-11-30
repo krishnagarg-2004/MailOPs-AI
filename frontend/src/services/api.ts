@@ -103,8 +103,8 @@ export const api = {
     }),
 
   // AI Intelligence
-  analyzeMessage: (messageId: string) =>
-    fetchJSON<AIAnalysisResult>(`/api/v1/ai/analyze/message/${messageId}`, { method: 'POST' }),
+  analyzeMessage: (messageId: string, force: boolean = false) =>
+    fetchJSON<AIAnalysisResult>(`/api/v1/ai/analyze/message/${messageId}${force ? '?force=true' : ''}`, { method: 'POST' }),
   getMessageAnalysis: (messageId: string) =>
     fetchJSON<AIAnalysisResult>(`/api/v1/ai/analysis/message/${messageId}`),
   updateActionStatus: (actionId: string, status: ActionStatusEnum) =>

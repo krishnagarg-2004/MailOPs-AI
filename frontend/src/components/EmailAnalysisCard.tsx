@@ -9,6 +9,7 @@ import {
   Info,
   AlertTriangle,
   ExternalLink,
+  RefreshCw,
   Sparkles,
 } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
@@ -18,11 +19,15 @@ import { api } from '../services/api';
 interface EmailAnalysisCardProps {
   analysis: AIAnalysisResult;
   onActionStatusChange?: (actionId: string, newStatus: ActionStatusEnum) => void;
+  onReanalyze?: () => void;
+  isReanalyzing?: boolean;
 }
 
 export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
   analysis,
   onActionStatusChange,
+  onReanalyze,
+  isReanalyzing = false,
 }) => {
   const { toast } = useToast();
   const [showEvidence, setShowEvidence] = useState(false);
@@ -119,6 +124,17 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
             <Info className="w-3 h-3 text-zinc-500" />
             {showExplainability ? 'Hide' : 'Details'}
           </button>
+          {onReanalyze && (
+            <button
+              onClick={onReanalyze}
+              disabled={isReanalyzing}
+              title="Re-run AI extraction with live Gemini model"
+              className="text-[11px] text-zinc-400 hover:text-red-400 transition font-medium flex items-center gap-1 disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 ${isReanalyzing ? 'animate-spin text-red-400' : 'text-zinc-500'}`} />
+              <span>{isReanalyzing ? 'Updating...' : 'Re-analyze'}</span>
+            </button>
+          )}
         </div>
       </div>
 

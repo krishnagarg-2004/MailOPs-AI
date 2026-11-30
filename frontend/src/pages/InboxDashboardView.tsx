@@ -211,11 +211,11 @@ export const InboxDashboardView: React.FC = () => {
     };
   }, []);
 
-  const handleTriggerAnalysis = async () => {
+  const handleTriggerAnalysis = async (force: boolean = false) => {
     if (!selectedMessage) return;
     try {
       setIsAnalyzing(true);
-      const result = await api.analyzeMessage(selectedMessage.id);
+      const result = await api.analyzeMessage(selectedMessage.id, force);
       setAnalysis(result);
       toast.success('AI intelligence extraction completed!');
     } catch (err: any) {
@@ -649,7 +649,7 @@ export const InboxDashboardView: React.FC = () => {
 
                 <div className="flex items-center gap-2 shrink-0">
                   <button
-                    onClick={handleTriggerAnalysis}
+                    onClick={() => handleTriggerAnalysis(false)}
                     disabled={isAnalyzing}
                     className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium px-3 py-1.5 rounded-lg transition duration-150 disabled:opacity-50 shadow-sm active:scale-95 flex items-center gap-1.5"
                     title="Run Gemini analysis (Hot-key: a)"
@@ -773,6 +773,8 @@ export const InboxDashboardView: React.FC = () => {
                   <EmailAnalysisCard
                     analysis={analysis}
                     onActionStatusChange={handleActionStatusChange}
+                    onReanalyze={() => handleTriggerAnalysis(true)}
+                    isReanalyzing={isAnalyzing}
                   />
                 ) : (
                   <div className="text-center py-16 text-zinc-500 text-xs space-y-3">
@@ -781,7 +783,7 @@ export const InboxDashboardView: React.FC = () => {
                     </div>
                     <p className="text-zinc-400">No AI intelligence extraction generated for this email yet.</p>
                     <button
-                      onClick={handleTriggerAnalysis}
+                      onClick={() => handleTriggerAnalysis(false)}
                       disabled={isAnalyzing}
                       className="text-xs bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-medium px-3.5 py-1.5 rounded-lg transition disabled:opacity-50 shadow-sm active:scale-95 flex items-center gap-1.5 mx-auto"
                     >

@@ -48,7 +48,10 @@ class GeminiProvider:
 
     def __init__(self, api_key: str | None = None, model: str | None = None):
         self.api_key = api_key or settings.GEMINI_API_KEY
-        self._model = model or settings.GEMINI_MODEL
+        selected_model = model or settings.GEMINI_MODEL
+        if selected_model == "gemini-2.5-flash":
+            selected_model = "gemini-3.5-flash"
+        self._model = selected_model
 
         # Deferred import of google-genai to allow execution when package is not active
         try:
@@ -150,7 +153,7 @@ class GeminiProvider:
 class MockAIProvider:
     """Deterministic offline AI provider for testing, offline dev, and CI/CD."""
 
-    def __init__(self, model_name: str = "mock-gemini-2.5"):
+    def __init__(self, model_name: str = "mock-gemini-3.5"):
         self._model_name = model_name
 
     @property

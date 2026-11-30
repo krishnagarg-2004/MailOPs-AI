@@ -9,13 +9,13 @@
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![pgvector](https://img.shields.io/badge/pgvector-0.7+-336791?style=flat-square&logo=postgresql)](https://github.com/pgvector/pgvector)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker)](docker-compose.yml)
-[![Theme](https://img.shields.io/badge/Theme-Fey%20Luxury%20Obsidian-red?style=flat-square)](frontend/src/index.css)
+[![Theme](https://img.shields.io/badge/Theme-Obsidian%20%26%20Liquid--Glass-06B6D4?style=flat-square)](frontend/src/index.css)
 
 ---
 
 <div align="center">
   <img src="docs/assets/mailops-app-dashboard.jpg" alt="MailOps AI Work Intelligence Workspace" width="100%" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
-  <p><em>Desktop-class 3-Pane Work-Intelligence Workspace with Fey Obsidian Luxury Dark Theme</em></p>
+  <p><em>Desktop-class 3-Pane Work-Intelligence Terminal with Obsidian & Liquid-Glass Theme</em></p>
 </div>
 
 ---
@@ -76,7 +76,7 @@ Modern enterprise operations struggle with information fragmentation across emai
                                   ┌───────────────────────────┐
                                   │   Desktop-Class 3-Pane    │
                                   │   React 18 + Vite SPA     │
-                                  │  (Black / Charcoal / Red) │
+                                  │ (OLED Black / Cyan / Indigo)│
                                   └─────────────┬─────────────┘
                                                 │ REST / Cross-Site Session Cookies
                                                 ▼

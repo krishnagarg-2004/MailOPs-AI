@@ -237,14 +237,15 @@ Navigate to **Search & RAG Chat** (`/search`) in the left sidebar.
 </div>
 
 ### Semantic vs. Hybrid Search
-* **Semantic Search:** Uses 768-dimensional vector embeddings (`text-embedding-004`) stored in `pgvector` to find emails by conceptual meaning (e.g. searching *"cloud hosting cost increases"* finds invoices mentioning *"AWS EC2 bill adjustments"*).
+* **Top Floating AI Command Bar:** Run unified hybrid search & RAG synthesis from the top translucent glass command bar (`⌘K`), with quick filter chips (`All`, `Actions`, `OCR Docs`, `High Confidence`).
+* **Semantic Search:** Uses 768-dimensional vector embeddings (`gemini-embedding-001`) stored in `pgvector` to find emails by conceptual meaning (e.g. searching *"cloud hosting cost increases"* finds invoices mentioning *"AWS EC2 bill adjustments"*).
 * **Hybrid Search:** Combines vector similarity with exact keyword matching (SQL `ILIKE`) using Reciprocal Rank Fusion (RRF) and cross-encoder re-ranking.
 
 ### Asking Free-Form Questions with Citations
 * Use the **RAG Chat Assistant** to ask questions across your communications:
   * *"What is the total amount due across all unpaid invoices this month?"*
   * *"Who is responsible for the database migration rollback plan?"*
-* Answers are grounded in your mailbox documents and provide clickable citations linking directly back to the source email or attachment.
+* Answers are grounded in your mailbox documents and render interactive monospace citation pills (`[01]`, `[02]`). Hovering or clicking a citation pill highlights the corresponding source email or OCR snippet card with a cyan glow border.
 
 ### Re-Indexing Your Mailbox
 * Click **⚡ Re-Index Mailbox** at any time to regenerate embeddings across all newly received messages and attachments.

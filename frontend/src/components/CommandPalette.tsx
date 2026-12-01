@@ -203,23 +203,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 bg-black/80 backdrop-blur-md p-4 font-sans animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-24 bg-ink/80 backdrop-blur-md p-4 font-sans">
       <div
-        className="w-full max-w-xl specular-card rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden text-[#f4f4f5] flex flex-col"
+        className="w-full max-w-xl glass-strong accent-top rounded-2xl shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Search input header */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.06] bg-[#0a0a0c]">
-          <Search className="w-4 h-4 text-cyan-400" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b hairline bg-ink-panel/60">
+          <Search className="w-4 h-4 text-sky-400" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command or jump to workspace..."
             autoFocus
-            className="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none"
+            className="w-full bg-transparent text-sm text-white placeholder-slate-500 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-block text-[10px] tabular-mono bg-white/[0.05] border border-white/[0.08] px-1.5 py-0.5 rounded text-zinc-400">
+          <kbd className="hidden sm:inline-block text-[10px] tabular-mono bg-white/[0.06] border border-white/[0.09] px-1.5 py-0.5 rounded text-slate-400">
             ESC
           </kbd>
         </div>
@@ -227,7 +227,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         {/* Command List */}
         <div className="max-h-80 overflow-y-auto p-2 space-y-0.5">
           {filteredCommands.length === 0 ? (
-            <div className="text-center py-8 text-xs text-zinc-500">
+            <div className="text-center py-8 text-xs text-slate-500">
               No matching commands found.
             </div>
           ) : (
@@ -238,23 +238,23 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
                 <div
                   key={cmd.id}
                   onClick={() => cmd.action()}
-                  className={`flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-xs transition-all duration-200 ease-out active:scale-[0.99] ${
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl cursor-pointer text-xs transition-all duration-200 ease-out active:scale-[0.99] ${
                     isSelected
-                      ? 'bg-cyan-500/10 text-white border border-cyan-500/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
-                      : 'hover:bg-white/[0.03] text-zinc-300 border border-transparent'
+                      ? 'bg-sky-500/15 text-white border border-sky-500/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]'
+                      : 'hover:bg-white/[0.04] text-slate-300 border border-transparent'
                   }`}
                 >
-                  <div className={`p-1.5 rounded-md ${isSelected ? 'text-cyan-400 bg-cyan-500/15' : 'text-zinc-400 bg-white/[0.03]'}`}>
+                  <div className={`p-1.5 rounded-lg ${isSelected ? 'text-sky-400 bg-sky-500/15' : 'text-slate-400 bg-white/[0.04]'}`}>
                     <Icon className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-medium text-white truncate">{cmd.title}</div>
-                    <div className="text-[11px] text-zinc-400 truncate">{cmd.description}</div>
+                    <div className="text-[11px] text-slate-400 truncate">{cmd.description}</div>
                   </div>
-                  <span className="text-[10px] tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 tabular-mono border border-white/[0.06]">
+                  <span className="text-[10px] tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] text-slate-400 tabular-mono border border-white/[0.07]">
                     {cmd.category}
                   </span>
-                  {isSelected && <ArrowRight className="w-3.5 h-3.5 text-cyan-400" />}
+                  {isSelected && <ArrowRight className="w-3.5 h-3.5 text-sky-400" />}
                 </div>
               );
             })
@@ -262,13 +262,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
         </div>
 
         {/* Footer shortcuts */}
-        <div className="px-4 py-2 border-t border-white/[0.06] bg-[#0a0a0c] flex items-center justify-between text-[11px] text-zinc-500">
+        <div className="px-4 py-2 border-t hairline bg-ink-panel/60 flex items-center justify-between text-[11px] text-slate-500">
           <span>
-            Navigate: <kbd className="text-[10px] bg-white/[0.05] px-1 py-0.5 rounded border border-white/[0.08] text-zinc-400 tabular-mono">↑</kbd>{' '}
-            <kbd className="text-[10px] bg-white/[0.05] px-1 py-0.5 rounded border border-white/[0.08] text-zinc-400 tabular-mono">↓</kbd>
+            Navigate: <kbd className="text-[10px] bg-white/[0.05] px-1 py-0.5 rounded border border-white/[0.08] text-slate-400 tabular-mono">↑</kbd>{' '}
+            <kbd className="text-[10px] bg-white/[0.05] px-1 py-0.5 rounded border border-white/[0.08] text-slate-400 tabular-mono">↓</kbd>
           </span>
           <span>
-            Select: <kbd className="text-[10px] bg-white/[0.05] px-1 py-0.5 rounded border border-white/[0.08] text-zinc-400 tabular-mono">↵</kbd>
+            Select: <kbd className="text-[10px] bg-white/[0.05] px-1 py-0.5 rounded border border-white/[0.08] text-slate-400 tabular-mono">↵</kbd>
           </span>
         </div>
       </div>

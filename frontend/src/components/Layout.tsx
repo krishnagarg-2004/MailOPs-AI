@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   Inbox,
   FileText,
@@ -11,12 +12,14 @@ import {
   Command,
   LogOut,
   Zap,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
 import { GmailSyncWidget } from './GmailSyncWidget';
 import { CommandPalette } from './CommandPalette';
+import { AuroraBackdrop } from './AuroraBackdrop';
 
 export const Layout: React.FC = () => {
   const { user, logout } = useAuth();
@@ -42,163 +45,183 @@ export const Layout: React.FC = () => {
     { path: '/graph', label: 'Action Graph', icon: Network },
   ];
 
+  const sidebarWidth = isSidebarCollapsed ? '4.5rem' : '15rem';
+
   return (
-    <div className="min-h-screen bg-[#000000] text-[#f4f4f5] font-sans flex flex-col selection:bg-cyan-500/20 selection:text-cyan-200">
-      {/* Liquid-Glass Navigation Header */}
-      <header className="h-14 liquid-glass-bar px-4 md:px-6 flex items-center justify-between shrink-0 sticky top-0 z-40 transition-all duration-200 ease-out">
-        {/* Brand & Sidebar Toggle */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-            className="p-1.5 rounded-lg text-zinc-400 hover:text-cyan-300 hover:bg-white/[0.05] border border-transparent hover:border-cyan-500/30 transition-all duration-200 ease-out active:scale-[0.99]"
-            title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            aria-label="Toggle Navigation Sidebar"
-          >
-            {isSidebarCollapsed ? (
-              <Menu className="w-4 h-4 text-zinc-400" />
-            ) : (
-              <ChevronLeft className="w-4 h-4 text-zinc-400" />
-            )}
-          </button>
+    <div className="relative min-h-screen bg-ink text-slate-200 font-sans overflow-hidden">
+      <AuroraBackdrop className="fixed inset-0 z-0" />
 
-          {/* Brand Capsule */}
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-b from-zinc-800/90 to-zinc-950 flex items-center justify-center text-cyan-400 shadow-sm border border-cyan-500/25 select-none">
-              <Sparkles className="w-3.5 h-3.5" />
-            </div>
+      {/* Subtle top glow line above content */}
+      <div
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-px z-50 pointer-events-none"
+        style={{
+          background: 'linear-gradient(90deg, transparent, rgba(56,189,248,0.35), rgba(129,140,248,0.3), transparent)',
+        }}
+      />
 
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold tracking-tight text-white">MailOps</span>
-              <span className="text-[10px] tabular-mono font-medium tracking-wider text-indigo-300 px-1.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30">
-                AI
-              </span>
-            </div>
-          </div>
-        </div>
+      {/* Liquid Glass Navigation Header */}
+      <motion.header
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 160, damping: 22 }}
+        className="glass-strong fixed top-0 left-0 right-0 z-40 border-b border-white/[0.07]"
+        style={{ borderRadius: '0px 0 24px 24px', borderTop: 'none', borderLeft: 'none', borderRight: 'none' }}
+      >
+        <div className="h-14 px-4 md:px-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <motion.button
+              whileHover={{ scale: 1.06 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+              className="p-1.5 rounded-xl text-slate-400 hover:text-sky-300 hover:bg-white/[0.06] border border-transparent hover:border-sky-500/30 transition-colors"
+              title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
+              aria-label="Toggle Navigation Sidebar"
+            >
+              {isSidebarCollapsed ? <Menu className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+            </motion.button>
 
-        {/* Global Controls & User Info */}
-        <div className="flex items-center gap-2 md:gap-3">
-          <button
-            onClick={() => {
-              requestConfirmation({
-                title: 'Seed Enterprise Demo Data',
-                message: 'Populate mailbox with simulated customer escalations, supplier invoices, and graph dependencies?',
-                confirmLabel: 'Load Demo Data',
-                onConfirm: async () => {
-                  try {
-                    const res = await api.seedDemoData();
-                    toast.success(res.message || 'Demo data successfully loaded!');
-                    setTimeout(() => window.location.reload(), 600);
-                  } catch (e: any) {
-                    toast.error(`Demo seed failed: ${e.message}`);
-                  }
-                },
-              });
-            }}
-            className="flex items-center gap-1.5 bg-white/[0.03] hover:bg-cyan-500/10 text-zinc-300 hover:text-cyan-300 border border-white/[0.08] hover:border-cyan-500/35 text-xs px-2.5 py-1.5 rounded-lg transition-all duration-200 ease-out font-medium active:scale-[0.99]"
-            title="Populate account with sample enterprise data"
-          >
-            <Zap className="w-3 h-3 text-cyan-400" />
-            <span className="hidden sm:inline">Seed Demo</span>
-          </button>
-
-          {/* Command Bar Trigger Pill */}
-          <button
-            onClick={() => setIsCommandPaletteOpen(true)}
-            className="flex items-center gap-2 bg-white/[0.03] hover:bg-white/[0.06] text-zinc-400 hover:text-zinc-100 border border-white/[0.08] hover:border-cyan-500/35 text-xs px-2.5 py-1.5 rounded-full transition-all duration-200 ease-out font-medium active:scale-[0.99] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]"
-          >
-            <Command className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden sm:inline text-xs">Command</span>
-            <kbd className="text-[10px] tabular-mono bg-white/[0.06] text-zinc-300 px-1.5 py-0.5 rounded-full border border-white/[0.08]">
-              ⌘K
-            </kbd>
-          </button>
-
-          {/* User Account Capsule */}
-          <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-white/[0.06]">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-b from-zinc-800 to-zinc-900 border border-cyan-500/25 flex items-center justify-center font-bold text-cyan-300 text-[11px] select-none">
-              {user?.full_name ? user.full_name.charAt(0).toUpperCase() : user?.email ? user.email.charAt(0).toUpperCase() : 'U'}
-            </div>
-            <div className="text-right">
-              <div className="text-xs font-medium text-zinc-200 leading-tight">
-                {user?.full_name || 'User Account'}
-              </div>
-              <div className="text-[10px] text-zinc-500 tabular-mono leading-tight">
-                {user?.email}
+            {/* Brand */}
+            <div className="flex items-center gap-2.5">
+              <motion.div
+                whileHover={{ rotate: -8, scale: 1.05 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 15 }}
+                className="w-8 h-8 rounded-xl bg-gradient-to-b from-slate-700/90 to-slate-900 flex items-center justify-center text-sky-400 shadow-[0_0_20px_-2px_rgba(56,189,248,0.5)] border border-sky-500/30"
+              >
+                <Sparkles className="w-4 h-4" />
+              </motion.div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold tracking-tight text-white">MailOps</span>
+                <span className="text-[10px] tabular-mono font-semibold tracking-wider text-indigo-300 px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30">
+                  AI
+                </span>
               </div>
             </div>
           </div>
 
-          <button
-            onClick={() => logout()}
-            className="p-1.5 text-zinc-400 hover:text-cyan-300 hover:bg-white/[0.05] rounded-lg border border-transparent hover:border-white/[0.08] transition-all duration-200 ease-out active:scale-[0.99]"
-            title="Logout"
-            aria-label="Logout"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
+          <div className="flex items-center gap-2 md:gap-3">
+            <button
+              onClick={() => {
+                requestConfirmation({
+                  title: 'Seed Enterprise Demo Data',
+                  message: 'Populate mailbox with simulated customer escalations, supplier invoices, and graph dependencies?',
+                  confirmLabel: 'Load Demo Data',
+                  onConfirm: async () => {
+                    try {
+                      const res = await api.seedDemoData();
+                      toast.success(res.message || 'Demo data successfully loaded!');
+                      setTimeout(() => window.location.reload(), 600);
+                    } catch (e: any) {
+                      toast.error(`Demo seed failed: ${e.message}`);
+                    }
+                  },
+                });
+              }}
+              className="flex items-center gap-1.5 bg-white/[0.03] hover:bg-sky-500/10 text-slate-300 hover:text-sky-300 border border-white/[0.08] hover:border-sky-500/35 text-xs px-2.5 py-1.5 rounded-xl transition-colors"
+              title="Populate account with sample enterprise data"
+            >
+              <Zap className="w-3 h-3 text-sky-400" />
+              <span className="hidden sm:inline">Seed Demo</span>
+            </button>
 
-      {/* Application Main Layout */}
+            <button
+              onClick={() => setIsCommandPaletteOpen(true)}
+              className="flex items-center gap-2 bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-white border border-white/[0.08] hover:border-sky-500/35 text-xs px-3 py-1.5 rounded-full transition-all"
+            >
+              <Command className="w-3.5 h-3.5 text-sky-400" />
+              <span className="hidden sm:inline text-xs">Command</span>
+              <kbd className="text-[10px] tabular-mono bg-white/[0.06] text-slate-300 px-1.5 py-0.5 rounded-full border border-white/[0.08]">
+                ⌘K
+              </kbd>
+            </button>
+
+            <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-white/[0.06]">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-b from-slate-700 to-slate-900 border border-sky-500/25 flex items-center justify-center font-bold text-sky-300 text-[11px] select-none">
+                {user?.full_name ? user.full_name.charAt(0).toUpperCase() : user?.email ? user.email.charAt(0).toUpperCase() : 'U'}
+              </div>
+              <div className="text-right">
+                <div className="text-xs font-medium text-slate-200 leading-tight">{user?.full_name || 'User Account'}</div>
+                <div className="text-[10px] text-slate-500 tabular-mono leading-tight">{user?.email}</div>
+              </div>
+            </div>
+
+            <button
+              onClick={() => logout()}
+              className="p-1.5 text-slate-400 hover:text-sky-300 hover:bg-white/[0.05] rounded-xl border border-transparent hover:border-white/[0.08] transition-colors"
+              title="Logout"
+              aria-label="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </motion.header>
+
       <div className="flex flex-1 min-h-0">
-        {/* Left Rail Sidebar */}
-        <aside
-          className={`${
-            isSidebarCollapsed ? 'w-16' : 'w-60'
-          } shrink-0 bg-[#050507] border-r border-white/[0.06] flex flex-col overflow-y-auto transition-all duration-200 ease-out z-30`}
+        {/* Frosted Sidebar */}
+        <motion.aside
+          initial={{ x: -20, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 140, damping: 20 }}
+          className="fixed top-14 bottom-0 left-0 z-30 overflow-y-auto"
+          style={{ width: sidebarWidth }}
         >
-          {/* Gmail Synchronization Widget Container */}
-          <div className="p-3 border-b border-white/[0.06]">
-            {isSidebarCollapsed ? (
-              <div className="flex justify-center p-2 text-cyan-400" title="Gmail Sync Active">
-                <Inbox className="w-4 h-4" />
-              </div>
-            ) : (
+          <div
+            className="h-full border-r border-white/[0.06] bg-[#070910]/80 backdrop-blur-2xl flex flex-col"
+          >
+            <div className="p-3 border-b border-white/[0.06]">
               <GmailSyncWidget />
-            )}
-          </div>
+            </div>
 
-          {/* Navigation Links */}
-          <nav className="p-2 space-y-0.5">
-            {!isSidebarCollapsed && (
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500 px-3 py-2">
-                Workspaces
+            <nav className="p-2 space-y-0.5">
+              {!isSidebarCollapsed && (
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 px-3 py-2">
+                  Workspaces
+                </div>
+              )}
+
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    title={isSidebarCollapsed ? item.label : undefined}
+                    className={({ isActive }) =>
+                      `flex items-center ${isSidebarCollapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'} rounded-xl text-xs font-medium transition-all duration-200 ease-out active:scale-[0.98] ${
+                        isActive
+                          ? 'bg-sky-500/10 text-white border border-sky-500/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_20px_-4px_rgba(56,189,248,0.35)] font-semibold'
+                          : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.03] border border-transparent'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-sky-400' : 'text-slate-400'}`} />
+                        {!isSidebarCollapsed && <span>{item.label}</span>}
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+
+              {/* Pro status pill */}
+              <div className="pt-3 px-2">
+                <div className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] p-2.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold text-slate-300 uppercase tracking-wider">Work Intelligence</p>
+                    <p className="text-[9px] text-slate-500 tabular-mono">v3.2 · All systems nominal</p>
+                  </div>
+                </div>
               </div>
-            )}
-
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  title={isSidebarCollapsed ? item.label : undefined}
-                  className={({ isActive }) =>
-                    `flex items-center ${
-                      isSidebarCollapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'
-                    } rounded-lg text-xs font-medium transition-all duration-200 ease-out active:scale-[0.99] ${
-                      isActive
-                        ? 'bg-[#0f0f12] text-white border border-cyan-500/35 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06),0_0_16px_-4px_rgba(6,182,212,0.2)] font-semibold'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.03] border border-transparent'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-cyan-400' : 'text-zinc-400'}`} />
-                      {!isSidebarCollapsed && <span>{item.label}</span>}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
-        </aside>
+            </nav>
+          </div>
+        </motion.aside>
 
         {/* Main Workspace Area */}
-        <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-6 bg-[#000000]">
-          <div className="max-w-[1600px] mx-auto w-full">
+        <main className="flex-1 min-w-0 overflow-y-auto p-4 md:p-6 ml-[4.5rem] md:ml-[15rem]">
+          <div className="max-w-[1600px] mx-auto w-full pb-10">
             <Outlet />
           </div>
         </main>

@@ -86,12 +86,12 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
   const conf = getConfidenceLevel(analysis.confidence_score);
 
   return (
-    <div className="specular-card rounded-xl p-4 space-y-3.5 font-sans text-[#f4f4f5] overflow-hidden break-words">
+    <div className="glass accent-top rounded-2xl p-4 space-y-3.5 font-sans text-slate-100 overflow-hidden break-words">
       {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b hairline pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <div className="flex items-center gap-1 mr-1 text-zinc-500 text-[10px] uppercase tracking-wider font-semibold">
-            <Sparkles className="w-3 h-3 text-cyan-400" />
+          <div className="flex items-center gap-1 mr-1 text-slate-400 text-[10px] uppercase tracking-wider font-semibold">
+            <Sparkles className="w-3 h-3 text-sky-400" />
             <span>AI Intelligence</span>
           </div>
 
@@ -102,7 +102,7 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
             {analysis.priority}
           </span>
           {analysis.sentiment && (
-            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.03] text-zinc-400 border border-white/[0.06] font-medium">
+            <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-white/[0.04] text-slate-300 border border-white/[0.08] font-medium">
               {analysis.sentiment === 'NEGATIVE' ? 'Negative Risk' : analysis.sentiment === 'POSITIVE' ? 'Positive' : 'Neutral'}
             </span>
           )}
@@ -111,17 +111,17 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
         {/* Visual Confidence Gauge */}
         <div className="flex items-center gap-2 text-xs shrink-0">
           <div className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border ${conf.bg}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${analysis.confidence_score >= 0.9 ? 'bg-emerald-400' : 'bg-cyan-400'} animate-pulse`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${analysis.confidence_score >= 0.9 ? 'bg-emerald-400' : 'bg-sky-400'} animate-soft-pulse`} />
             <span className={`font-semibold text-xs ${conf.color} tabular-mono`}>
               {(analysis.confidence_score * 100).toFixed(0)}%
             </span>
-            <span className="text-zinc-500 text-[10px]">({conf.label})</span>
+            <span className="text-slate-400 text-[10px]">({conf.label})</span>
           </div>
           <button
             onClick={() => setShowExplainability(!showExplainability)}
-            className="text-[11px] text-zinc-400 hover:text-white transition font-medium flex items-center gap-1"
+            className="text-[11px] text-slate-400 hover:text-white transition font-medium flex items-center gap-1"
           >
-            <Info className="w-3 h-3 text-zinc-500" />
+            <Info className="w-3 h-3 text-slate-400" />
             {showExplainability ? 'Hide' : 'Details'}
           </button>
           {onReanalyze && (
@@ -129,9 +129,9 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
               onClick={onReanalyze}
               disabled={isReanalyzing}
               title="Re-run AI extraction with live Gemini model"
-              className="text-[11px] text-zinc-400 hover:text-cyan-400 transition font-medium flex items-center gap-1 disabled:opacity-50"
+              className="text-[11px] text-slate-400 hover:text-sky-400 transition font-medium flex items-center gap-1 disabled:opacity-50"
             >
-              <RefreshCw className={`w-3 h-3 ${isReanalyzing ? 'animate-spin text-cyan-400' : 'text-zinc-500'}`} />
+              <RefreshCw className={`w-3 h-3 ${isReanalyzing ? 'animate-spin text-sky-400' : 'text-slate-400'}`} />
               <span>{isReanalyzing ? 'Updating...' : 'Re-analyze'}</span>
             </button>
           )}
@@ -140,19 +140,19 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
 
       {/* AI Explainability & Verification Drawer */}
       {showExplainability && (
-        <div className="bg-[#09090b] p-3 rounded-lg border border-white/[0.08] space-y-2 text-xs animate-fadeIn">
-          <div className="flex items-center justify-between text-zinc-300 font-medium border-b border-white/[0.06] pb-1.5">
+        <div className="glass-inset p-3 rounded-xl space-y-2 text-xs">
+          <div className="flex items-center justify-between text-slate-200 font-medium border-b hairline pb-1.5">
             <span className="text-xs">Model Explainability Breakdown</span>
-            <code className="text-[10px] text-cyan-300 tabular-mono">{analysis.model_name} (v{analysis.prompt_version})</code>
+            <code className="text-[10px] text-sky-300 tabular-mono">{analysis.model_name} (v{analysis.prompt_version})</code>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-zinc-400 pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-400 pt-1">
             <div>
-              <strong className="text-zinc-300 block mb-0.5">Intent Reasoning:</strong>
-              <span>Classified as <code className="text-zinc-200 tabular-mono">{analysis.intent}</code> based on explicit operational requests in text.</span>
+              <strong className="text-slate-200 block mb-0.5">Intent Reasoning:</strong>
+              <span>Classified as <code className="text-slate-200 tabular-mono">{analysis.intent}</code> based on explicit operational requests in text.</span>
             </div>
             <div>
-              <strong className="text-zinc-300 block mb-0.5">Priority Calculation:</strong>
-              <span>Weighted as <code className="text-zinc-200 tabular-mono">{analysis.priority}</code> based on detected deadlines and SLA commitments.</span>
+              <strong className="text-slate-200 block mb-0.5">Priority Calculation:</strong>
+              <span>Weighted as <code className="text-slate-200 tabular-mono">{analysis.priority}</code> based on detected deadlines and SLA commitments.</span>
             </div>
           </div>
         </div>
@@ -160,25 +160,25 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
 
       {/* Executive Summary */}
       <div>
-        <h4 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+        <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
           Executive Summary
         </h4>
-        <p className="text-xs text-zinc-200 leading-relaxed bg-[#09090b] border-l-2 border-l-cyan-400 p-3 rounded-r-lg border-y border-r border-white/[0.05]">
+        <p className="text-xs text-slate-200 leading-relaxed glass-inset border-l-2 border-l-sky-400 p-3 rounded-r-xl">
           {analysis.summary}
         </p>
       </div>
 
       {/* Evidence-Grounded Rationale */}
       <div>
-        <h4 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">Rationale</h4>
-        <p className="text-xs text-zinc-400 italic">"{analysis.rationale}"</p>
+        <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Rationale</h4>
+        <p className="text-xs text-slate-400 italic">"{analysis.rationale}"</p>
       </div>
 
       {/* Extracted Actions & Intelligence Items */}
       {analysis.extracted_items && analysis.extracted_items.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-1.5">
+          <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
             Extracted Action Items ({analysis.extracted_items.length})
           </h4>
@@ -186,7 +186,7 @@ export const EmailAnalysisCard: React.FC<EmailAnalysisCardProps> = ({
             {analysis.extracted_items.map((item: ExtractedActionItem) => (
               <div
                 key={item.id}
-                className="flex items-start justify-between gap-3 bg-[#09090b] p-3 rounded-lg border border-white/[0.06] hover:border-cyan-500/30 transition-all duration-200"
+                className="flex items-start justify-between gap-3 glass-inset p-3 rounded-xl hover:border-sky-500/35 transition-all duration-200"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2">

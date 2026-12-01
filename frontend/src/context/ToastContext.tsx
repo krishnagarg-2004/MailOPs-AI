@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle, AlertTriangle, Info, X } from 'lucide-react';
 
 export type ToastType = 'info' | 'success' | 'error' | 'warning';
@@ -89,46 +90,53 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     >
       {children}
 
-      {/* Fey Floating Notification Stack */}
+      {/* Aurora Glass Floating Notification Stack */}
       <div
         className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
         aria-live="polite"
       >
+        <AnimatePresence>
         {toasts.map((t) => {
-          let borderClasses = 'border-white/[0.08] bg-[#0f0f12]/95 text-zinc-200 shadow-2xl';
-          let icon = <Info className="w-4 h-4 text-zinc-400 shrink-0" />;
+          let borderClasses = 'border-white/[0.08] bg-ink-panel/90 text-slate-200 backdrop-blur-xl shadow-2xl';
+          let icon = <Info className="w-4 h-4 text-slate-400 shrink-0" />;
 
           if (t.type === 'error') {
-            borderClasses = 'border-rose-500/30 bg-[#0f0f12]/95 text-zinc-100 shadow-rose-950/20 shadow-2xl';
+            borderClasses = 'border-rose-500/30 bg-ink-panel/90 text-slate-100 backdrop-blur-xl shadow-2xl';
             icon = <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />;
           } else if (t.type === 'success') {
-            borderClasses = 'border-emerald-500/30 bg-[#0f0f12]/95 text-zinc-100 shadow-emerald-950/20 shadow-2xl';
+            borderClasses = 'border-emerald-500/30 bg-ink-panel/90 text-slate-100 backdrop-blur-xl shadow-2xl';
             icon = <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />;
           } else if (t.type === 'warning') {
-            borderClasses = 'border-amber-500/30 bg-[#0f0f12]/95 text-zinc-100 shadow-amber-950/20 shadow-2xl';
+            borderClasses = 'border-amber-500/30 bg-ink-panel/90 text-slate-100 backdrop-blur-xl shadow-2xl';
             icon = <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />;
           }
 
           return (
-            <div
+            <motion.div
               key={t.id}
-              className={`pointer-events-auto border rounded-xl p-3 text-xs backdrop-blur-xl flex items-start gap-2.5 transition-all duration-200 animate-fadeIn ${borderClasses}`}
+              layout
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+              className={`pointer-events-auto border rounded-2xl p-3.5 text-xs backdrop-blur-xl flex items-start gap-2.5 ${borderClasses} shadow-2xl`}
             >
               <div className="pt-0.5">{icon}</div>
               <div className="flex-1 font-medium leading-relaxed break-words">{t.message}</div>
               <button
                 onClick={() => removeToast(t.id)}
-                className="text-zinc-500 hover:text-white p-0.5 rounded transition"
+                className="text-slate-500 hover:text-white p-0.5 rounded transition"
                 title="Dismiss"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
-            </div>
+            </motion.div>
           );
         })}
+        </AnimatePresence>
       </div>
 
-      {/* Styled Fey Non-Modal Confirmation Dialog */}
+      {/* Aurora Glass Confirmation Dialog */}
       {confirmation && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
           <div className="bg-[#0f0f12] border border-white/[0.09] text-[#ededed] shadow-[0_16px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)] rounded-xl max-w-md w-full p-5 space-y-3.5">

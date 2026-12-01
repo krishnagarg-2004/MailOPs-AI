@@ -201,16 +201,16 @@ export const InteractiveActionGraph: React.FC<InteractiveActionGraphProps> = ({
   };
 
   return (
-    <div className="relative w-full rounded-xl bg-[#0a0a0d] border border-white/[0.07] overflow-hidden select-none shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
-      <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 bg-[#0f0f12]/90 backdrop-blur-md border border-white/[0.08] px-2.5 py-1 rounded-md text-[11px] text-zinc-400 shadow-sm">
+    <div className="relative w-full rounded-2xl glass accent-top overflow-hidden select-none">
+      <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 glass-strong px-2.5 py-1 rounded-lg text-[11px] text-slate-400 shadow-sm">
         <span className="font-medium text-white flex items-center gap-1">
-          <Move className="w-3 h-3 text-cyan-400" />
+          <Move className="w-3 h-3 text-sky-400" />
           Interactive Canvas:
         </span>
         <span className="hidden sm:inline">Drag nodes • Pan canvas • Scroll to zoom</span>
       </div>
 
-      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 bg-[#0f0f12]/90 backdrop-blur-md border border-white/[0.08] p-1 rounded-md shadow-sm">
+      <div className="absolute top-3 right-3 z-10 flex items-center gap-1 glass-strong p-1 rounded-lg shadow-sm">
         <button
           onClick={() => setZoom((z) => Math.min(z * 1.2, 2.5))}
           className="p-1 hover:bg-white/[0.06] rounded text-zinc-300 transition"

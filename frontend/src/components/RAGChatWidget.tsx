@@ -37,20 +37,20 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
   };
 
   return (
-    <div className="specular-card rounded-xl p-4 sm:p-5 space-y-3.5 text-[#f4f4f5] font-sans">
-      <div className="border-b border-white/[0.06] pb-3 flex items-center justify-between">
+    <div className="glass accent-top rounded-2xl p-4 sm:p-5 space-y-3.5 text-slate-100 font-sans">
+      <div className="border-b hairline pb-3 flex items-center justify-between">
         <div>
           <h3 className="text-xs font-semibold uppercase tracking-wider text-white flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
             <span>Grounded RAG Assistant</span>
           </h3>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-slate-400 mt-0.5">
             Ask questions grounded strictly in your emails and OCR documents with interactive source citations.
           </p>
         </div>
         {isLoading && (
-          <span className="flex items-center gap-1.5 text-[10px] tabular-mono text-cyan-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+          <span className="flex items-center gap-1.5 text-[10px] tabular-mono text-sky-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-soft-pulse" />
             Synthesizing
           </span>
         )}
@@ -62,12 +62,12 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask e.g. What is the due date and total amount for the Acme invoice?"
-          className="flex-1 bg-[#09090b] border border-white/[0.08] rounded-lg px-3.5 py-2 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-cyan-500/60 transition"
+          className="flex-1 glass-inset rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500/60 transition"
         />
         <button
           type="submit"
           disabled={isLoading}
-          className="bg-indigo-500 hover:bg-indigo-400 text-white text-xs px-4 py-2 rounded-lg font-semibold transition-all duration-200 ease-out disabled:opacity-50 shadow-[0_0_16px_-4px_rgba(99,102,241,0.45)] active:scale-[0.99] flex items-center gap-1.5"
+          className="bg-indigo-500 hover:bg-indigo-400 text-white text-xs px-4 py-2 rounded-xl font-semibold transition-all duration-200 ease-out disabled:opacity-50 shadow-[0_0_20px_-4px_rgba(99,102,241,0.5)] active:scale-[0.98] flex items-center gap-1.5"
         >
           {isLoading ? (
             <span>Synthesizing...</span>
@@ -82,8 +82,8 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
 
       {/* Answer & Interactive Source-Linked Citations */}
       {(hasAsked || ragResponse) && !isLoading && ragResponse && (
-        <div className="bg-[#09090b] p-3.5 rounded-lg border border-white/[0.07] space-y-3 animate-fadeIn">
-          <div className="text-xs text-zinc-200 leading-relaxed font-sans">
+        <div className="glass-inset p-3.5 rounded-xl space-y-3">
+          <div className="text-xs text-slate-200 leading-relaxed font-sans">
             <div className="flex items-center justify-between mb-1.5">
               <span className="font-semibold text-indigo-300 uppercase tracking-wider text-[10px]">
                 Grounded Synthesis
@@ -108,8 +108,8 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                         onClick={() => handleCitationActivate(idx, cit.source_name)}
                         className={`text-[10px] tabular-mono px-1.5 py-0.5 rounded border transition-all duration-200 ${
                           isActive
-                            ? 'bg-cyan-500 text-black border-cyan-400 font-bold shadow-[0_0_10px_rgba(6,182,212,0.5)]'
-                            : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35 hover:bg-cyan-500/25'
+                            ? 'bg-sky-400 text-ink border-sky-300 font-bold shadow-[0_0_12px_rgba(56,189,248,0.6)]'
+                            : 'bg-sky-500/15 text-sky-300 border-sky-500/35 hover:bg-sky-500/25'
                         }`}
                         title={`Highlight source: ${cit.source_name}`}
                       >
@@ -120,15 +120,15 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                 </div>
               )}
             </div>
-            <p className="bg-[#0f0f12] p-3 rounded-lg border border-white/[0.06] text-zinc-200 leading-relaxed">
+            <p className="bg-ink/50 p-3 rounded-lg border border-white/[0.06] text-slate-200 leading-relaxed">
               {ragResponse.answer}
             </p>
           </div>
 
           {/* Interactive Source Citations & Linked Snippets */}
           {ragResponse.citations.length > 0 && (
-            <div className="pt-2 border-t border-white/[0.06] space-y-2">
-              <span className="text-[10px] font-semibold text-zinc-500 uppercase tracking-wider block">
+            <div className="pt-2 border-t hairline space-y-2">
+              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
                 Source Citations ({ragResponse.citations.length}) — hover or click to highlight
               </span>
               <div className="space-y-1.5">
@@ -150,21 +150,21 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                         onHighlightSource?.(null);
                       }}
                       onClick={() => handleCitationActivate(idx, cit.source_name)}
-                      className={`p-2.5 rounded-lg border text-xs cursor-pointer transition-all duration-200 ${
+                      className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all duration-200 ${
                         isActive
-                          ? 'bg-cyan-500/[0.08] border-cyan-400/70 shadow-[0_0_20px_-3px_rgba(6,182,212,0.35)]'
-                          : 'bg-[#0f0f12] border-white/[0.06] hover:border-cyan-500/35'
+                          ? 'bg-sky-500/[0.1] border-sky-400/75 shadow-[0_0_24px_-4px_rgba(56,189,248,0.4)]'
+                          : 'bg-ink/50 border-white/[0.06] hover:border-sky-500/35'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-[10px] tabular-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shrink-0">
+                          <span className="text-[10px] tabular-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
                             [{num}]
                           </span>
-                          <FileText className="w-3 h-3 text-cyan-400 shrink-0" />
-                          <strong className="text-zinc-200 truncate">{cit.source_name}</strong>
+                          <FileText className="w-3 h-3 text-sky-400 shrink-0" />
+                          <strong className="text-slate-200 truncate">{cit.source_name}</strong>
                           {cit.page_number && (
-                            <span className="text-[10px] tabular-mono text-zinc-500 shrink-0">p.{cit.page_number}</span>
+                            <span className="text-[10px] tabular-mono text-slate-500 shrink-0">p.{cit.page_number}</span>
                           )}
                         </div>
                         <span className="text-[10px] tabular-mono text-emerald-300 shrink-0">
@@ -172,7 +172,7 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                         </span>
                       </div>
                       {matchingChunk && (
-                        <p className="mt-1.5 text-[11px] text-zinc-400 line-clamp-2 tabular-mono leading-relaxed">
+                        <p className="mt-1.5 text-[11px] text-slate-400 line-clamp-2 tabular-mono leading-relaxed">
                           {matchingChunk.chunk_text}
                         </p>
                       )}

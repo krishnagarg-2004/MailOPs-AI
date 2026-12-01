@@ -125,23 +125,23 @@ export const SearchRAGView: React.FC = () => {
       <div className="space-y-2.5">
         <form
           onSubmit={handleCommandSubmit}
-          className="relative flex items-center gap-2 bg-[#0a0a0c]/80 backdrop-blur-xl border border-white/[0.1] focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/20 rounded-full px-4 py-2 shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_0_0_rgba(255,255,255,0.06)] transition-all duration-200"
+          className="relative flex items-center gap-2 glass-strong focus-within:border-sky-500/60 focus-within:ring-2 focus-within:ring-sky-500/20 rounded-full px-4 py-2 transition-all duration-200"
         >
-          <Search className="w-4 h-4 text-cyan-400 shrink-0" />
+          <Search className="w-4 h-4 text-sky-400 shrink-0" />
           <input
             type="text"
             value={commandQuery}
             onChange={(e) => setCommandQuery(e.target.value)}
             placeholder="Run hybrid search & grounded AI synthesis across emails and OCR docs..."
-            className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-zinc-500 focus:outline-none"
+            className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
           />
-          <kbd className="hidden sm:inline-flex items-center text-[10px] tabular-mono bg-white/[0.06] text-zinc-300 px-2 py-0.5 rounded-full border border-white/[0.08]">
+          <kbd className="hidden sm:inline-flex items-center text-[10px] tabular-mono bg-white/[0.06] text-slate-300 px-2 py-0.5 rounded-full border border-white/[0.09]">
             ⌘K
           </kbd>
           <button
             type="submit"
             disabled={isSearching || isRAGLoading}
-            className="bg-cyan-500 hover:bg-cyan-400 text-black text-xs font-semibold px-3.5 py-1.5 rounded-full transition-all duration-200 ease-out disabled:opacity-50 active:scale-[0.99] flex items-center gap-1.5 shrink-0"
+            className="btn-primary text-xs px-3.5 py-1.5 rounded-full shrink-0"
           >
             <Sparkles className="w-3 h-3" />
             <span>{isSearching || isRAGLoading ? 'Running...' : 'Execute'}</span>
@@ -157,8 +157,8 @@ export const SearchRAGView: React.FC = () => {
                 onClick={() => setActiveFilter(chip)}
                 className={`text-[11px] px-2.5 py-1 rounded-full border transition-all duration-200 ease-out active:scale-[0.99] ${
                   activeFilter === chip
-                    ? 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35 font-semibold'
-                    : 'bg-white/[0.02] text-zinc-400 hover:text-zinc-200 border-white/[0.06]'
+                    ? 'bg-sky-500/20 text-sky-300 border-sky-500/35 font-semibold'
+                    : 'bg-white/[0.03] text-slate-400 hover:text-slate-200 border-white/[0.07]'
                 }`}
               >
                 {chip}
@@ -167,7 +167,7 @@ export const SearchRAGView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-zinc-500 text-[10px] font-medium uppercase tracking-wider mr-0.5">Prompts:</span>
+            <span className="text-slate-500 text-[10px] font-medium uppercase tracking-wider mr-0.5">Prompts:</span>
             {sampleQueries.slice(0, 2).map((q, idx) => (
               <button
                 key={idx}
@@ -175,7 +175,7 @@ export const SearchRAGView: React.FC = () => {
                   setCommandQuery(q);
                   handleAskRAG(q);
                 }}
-                className="bg-white/[0.03] hover:bg-white/[0.06] text-zinc-400 hover:text-cyan-300 border border-white/[0.06] hover:border-cyan-500/30 px-2.5 py-1 rounded-full transition-all duration-200 text-[11px] flex items-center gap-1 active:scale-[0.99]"
+                className="bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-sky-300 border border-white/[0.07] hover:border-sky-500/35 px-2.5 py-1 rounded-full transition-all duration-200 text-[11px] flex items-center gap-1 active:scale-[0.99]"
               >
                 <MessageSquare className="w-3 h-3 text-indigo-400" />
                 <span className="truncate max-w-[200px]">{q}</span>
@@ -186,12 +186,12 @@ export const SearchRAGView: React.FC = () => {
       </div>
 
       {indexMessage && (
-        <div className="specular-card border-emerald-500/30 text-emerald-300 text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between animate-fadeIn">
+        <div className="glass border-emerald-500/30 text-emerald-300 text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
             <span className="tabular-mono">{indexMessage}</span>
           </div>
-          <button onClick={() => setIndexMessage(null)} className="text-zinc-500 hover:text-white p-1">
+          <button onClick={() => setIndexMessage(null)} className="text-slate-400 hover:text-white p-1">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>

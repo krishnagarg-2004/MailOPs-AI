@@ -122,22 +122,20 @@ export const ActionGraphView: React.FC = () => {
           <div className="segmented text-xs">
             <button
               onClick={() => setViewMode('canvas')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1 ${
-                viewMode === 'canvas'
+              className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1 ${viewMode === 'canvas'
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35 font-semibold'
                   : 'text-slate-400 hover:text-white'
-              }`}
+                }`}
             >
               <Network className="w-3 h-3 text-sky-400" />
               <span>Canvas</span>
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1 ${
-                viewMode === 'grid'
+              className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 flex items-center gap-1 ${viewMode === 'grid'
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35 font-semibold'
                   : 'text-slate-400 hover:text-white'
-              }`}
+                }`}
             >
               <Grid className="w-3 h-3 text-slate-400" />
               <span>Grid</span>
@@ -161,11 +159,10 @@ export const ActionGraphView: React.FC = () => {
             <button
               key={cat.id}
               onClick={() => setNodeTypeFilter(cat.id)}
-              className={`px-2.5 py-1 rounded-full font-medium transition-all duration-200 ${
-                nodeTypeFilter === cat.id
+              className={`px-2.5 py-1 rounded-full font-medium transition-all duration-200 ${nodeTypeFilter === cat.id
                   ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35 font-semibold'
                   : 'bg-white/[0.03] text-slate-400 hover:text-white border border-white/[0.06]'
-              }`}
+                }`}
             >
               {cat.label}
             </button>

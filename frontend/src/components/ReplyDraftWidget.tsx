@@ -190,11 +190,10 @@ export const ReplyDraftWidget: React.FC<ReplyDraftWidgetProps> = ({
                   }
                 }}
                 disabled={isLoading}
-                className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition-all duration-200 ${
-                  tone === t
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35 font-semibold'
-                    : 'text-slate-400 hover:text-white'
-                }`}
+                className={`text-[11px] px-2.5 py-1 rounded-md font-medium transition-all duration-200 ${tone === t
+                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35 font-semibold'
+                  : 'text-slate-400 hover:text-white'
+                  }`}
               >
                 {t.charAt(0) + t.slice(1).toLowerCase()}
               </button>

@@ -29,7 +29,7 @@ COPY alembic.ini ./
 COPY database ./database
 
 RUN pip install --upgrade pip \
-    && pip install -e .[dev]
+    && pip install -e .
 
 # Backend listens on port 8000
 EXPOSE 8000

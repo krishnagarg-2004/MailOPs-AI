@@ -316,6 +316,7 @@ export const GmailSyncWidget: React.FC = () => {
         <button
           onClick={triggerSync}
           disabled={isSyncing || isLoadingOlder}
+          data-sync-button="true"
           className={`w-full px-2.5 py-1.5 text-xs ${
             isSyncing
               ? 'rounded-lg cursor-not-allowed bg-slate-800/70 text-slate-400 flex items-center justify-center gap-1.5'

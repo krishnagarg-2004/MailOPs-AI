@@ -26,9 +26,15 @@ services:
       - key: FRONTEND_URL
         value: https://mailops-frontend.onrender.com
       - key: AI_PROVIDER_TYPE
-        value: mock  # Or set to gemini and add GEMINI_API_KEY
+        value: gemini
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
 
   # 2. React + Vite Frontend Static Site
   - type: web

@@ -86,7 +86,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
       category: 'Actions',
       icon: RefreshCw,
       action: () => {
-        const syncBtn = document.querySelector<HTMLButtonElement>('button:has-text("Sync Now"), [data-sync-button]');
+        const syncBtn = document.querySelector<HTMLButtonElement>('[data-sync-button]');
         if (syncBtn) {
           syncBtn.click();
         } else {

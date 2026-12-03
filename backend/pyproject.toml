@@ -54,4 +54,4 @@ where = ["."]
 minversion = "8.0"
 asyncio_mode = "auto"
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".."]

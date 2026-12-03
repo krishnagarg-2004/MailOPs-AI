@@ -5,13 +5,13 @@ Enables 1-click scheduling of extracted action items into Google Calendar.
 
 from datetime import datetime, timedelta, timezone
 import logging
+from urllib.parse import urlencode
 import uuid
 from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from backend.app.models.extracted_action import ExtractedAction
-from backend.app.models.oauth import OAuthAccount
 from backend.app.models.user import User
 
 logger = logging.getLogger("mailops.calendar")
@@ -56,7 +56,16 @@ class CalendarSyncService:
         )
 
         event_id = f"gcal_evt_{uuid.uuid4().hex[:12]}"
-        calendar_link = f"https://calendar.google.com/calendar/r/eventedit?text={event_title}"
+        start_utc = start_time.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        end_utc = end_time.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        query = urlencode(
+            {
+                "text": event_title,
+                "details": event_description,
+                "dates": f"{start_utc}/{end_utc}",
+            }
+        )
+        calendar_link = f"https://calendar.google.com/calendar/r/eventedit?{query}"
 
         # Update action item status
         action.status = "CONFIRMED"

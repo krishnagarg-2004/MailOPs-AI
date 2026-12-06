@@ -77,7 +77,14 @@ export const Layout: React.FC = () => {
     } catch (err: any) {
       const msg = err?.message || 'Gmail sync failed.';
       if (err?.status === 400 || err?.status === 401 || msg.toLowerCase().includes('oauth')) {
-        toast.warning('Google OAuth disconnected. Please reconnect Google in Login or Settings.');
+        requestConfirmation({
+          title: 'Google Authorization Expired',
+          message: 'Your Google OAuth session expired or is disconnected. Reconnect Google now to resume Gmail sync?',
+          confirmLabel: 'Reconnect Google',
+          onConfirm: () => {
+            window.location.href = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1/auth/google/login`;
+          },
+        });
       } else {
         toast.error(`Sync error: ${msg}`);
       }

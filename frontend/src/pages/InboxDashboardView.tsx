@@ -132,6 +132,9 @@ export const InboxDashboardView: React.FC = () => {
   const [filterMode, setFilterMode] = useState<FilterTab>(quickFilter);
   const [sortMode, setSortMode] = useState<SortMode>('recent');
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [resolvedThreadIds, setResolvedThreadIds] = useState<Set<string>>(new Set());
+  const [escalatedThreadIds, setEscalatedThreadIds] = useState<Set<string>>(new Set());
+  const [isBulkUpdating, setIsBulkUpdating] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [activeDrawerTab, setActiveDrawerTab] = useState<'INTELLIGENCE' | 'COPILOT'>('INTELLIGENCE');
   const [showHistory, setShowHistory] = useState<boolean>(false);
@@ -465,12 +468,93 @@ export const InboxDashboardView: React.FC = () => {
     toast.info(`Run Analyze (a) first to schedule an extracted action for ${slot}.`);
   };
 
+  const handleBulkResolve = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0 || isBulkUpdating) return;
+    setIsBulkUpdating(true);
+    let updatedActions = 0;
+    try {
+      for (const tid of ids) {
+        const thread = threads.find((t) => t.id === tid);
+        const msgId = thread?.messages?.[0]?.id;
+        if (!msgId) continue;
+        try {
+          const existing = await api.getMessageAnalysis(msgId);
+          for (const item of existing.extracted_items || []) {
+            if (item.status !== 'COMPLETED') {
+              await api.updateActionStatus(item.id, 'COMPLETED');
+              updatedActions += 1;
+            }
+          }
+          if (selectedMessage?.id === msgId) {
+            setAnalysis({
+              ...existing,
+              extracted_items: (existing.extracted_items || []).map((i) => ({ ...i, status: 'COMPLETED' })),
+            });
+          }
+        } catch {
+          // Thread may not have AI analysis yet
+        }
+      }
+      setResolvedThreadIds((prev) => new Set([...prev, ...ids]));
+      setSelectedIds(new Set());
+      toast.success(
+        updatedActions > 0
+          ? `Resolved ${ids.length} thread(s) and completed ${updatedActions} action item(s).`
+          : `Marked ${ids.length} thread(s) resolved.`
+      );
+    } finally {
+      setIsBulkUpdating(false);
+    }
+  };
+
+  const handleBulkEscalate = async () => {
+    const ids = Array.from(selectedIds);
+    if (ids.length === 0 || isBulkUpdating) return;
+    setIsBulkUpdating(true);
+    try {
+      for (const tid of ids) {
+        const thread = threads.find((t) => t.id === tid);
+        const msgId = thread?.messages?.[0]?.id;
+        if (!msgId) continue;
+        try {
+          await api.analyzeMessage(msgId, false);
+        } catch {
+          // Continue escalating remaining threads
+        }
+      }
+      setEscalatedThreadIds((prev) => new Set([...prev, ...ids]));
+      setSelectedIds(new Set());
+      toast.warning(`Escalated ${ids.length} thread(s) to P1 and synced AI triage.`);
+    } finally {
+      setIsBulkUpdating(false);
+    }
+  };
+
   const enrichedThreads = useMemo(() => {
-    return threads.map((t) => ({
-      thread: t,
-      meta: classifyThread(t),
-    }));
-  }, [threads]);
+    return threads.map((t) => {
+      const base = classifyThread(t);
+      if (resolvedThreadIds.has(t.id)) {
+        return {
+          thread: t,
+          meta: { ...base, badge: 'Resolved', badgeVariant: 'success' as const, priorityScore: 10 },
+        };
+      }
+      if (escalatedThreadIds.has(t.id)) {
+        return {
+          thread: t,
+          meta: {
+            ...base,
+            categories: Array.from(new Set([...base.categories, 'blocker' as const])),
+            badge: 'P1 Escalated',
+            badgeVariant: 'secondary' as const,
+            priorityScore: 100,
+          },
+        };
+      }
+      return { thread: t, meta: base };
+    });
+  }, [threads, resolvedThreadIds, escalatedThreadIds]);
 
   const rows = useMemo(() => {
     const q = globalSearchQuery.trim().toLowerCase();
@@ -652,21 +736,17 @@ export const InboxDashboardView: React.FC = () => {
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    toast.success(`Marked ${selectedIds.size} thread(s) resolved.`);
-                    setSelectedIds(new Set());
-                  }}
-                  className="rounded-lg bg-surface-container-low border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container"
+                  disabled={isBulkUpdating}
+                  onClick={handleBulkResolve}
+                  className="rounded-lg bg-surface-container-low border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container disabled:opacity-50"
                 >
-                  Mark Resolved
+                  {isBulkUpdating ? 'Updating...' : 'Mark Resolved'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
-                    toast.warning(`Escalated ${selectedIds.size} thread(s) to P1.`);
-                    setSelectedIds(new Set());
-                  }}
-                  className="rounded-lg bg-secondary-soft px-2.5 py-1 text-xs font-medium text-on-secondary-soft"
+                  disabled={isBulkUpdating}
+                  onClick={handleBulkEscalate}
+                  className="rounded-lg bg-secondary-soft px-2.5 py-1 text-xs font-medium text-on-secondary-soft disabled:opacity-50"
                 >
                   Escalate P1
                 </button>

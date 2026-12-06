@@ -29,32 +29,32 @@ export const SemanticSearchWidget: React.FC<SemanticSearchWidgetProps> = ({
   };
 
   return (
-    <div className="glass accent-top rounded-2xl p-4 sm:p-5 space-y-3.5 text-slate-100 font-sans">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b hairline pb-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-          <span>Semantic & Hybrid Search</span>
+    <div className="rounded border border-outline-variant bg-surface-container-low p-4 sm:p-5 space-y-3.5 text-on-surface font-body">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant pb-3">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-primary" />
+          <span>Semantic &amp; Hybrid Search</span>
           {isLoading && (
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-soft-pulse ml-1" title="Hybrid reranking active" />
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse ml-1" title="Hybrid reranking active" />
           )}
         </h3>
-        <div className="segmented text-xs">
+        <div className="inline-flex gap-1 rounded bg-surface-container-lowest p-0.5 border border-outline-variant text-xs">
           <button
             onClick={() => setMode('hybrid')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 ${
+            className={`px-2.5 py-1 rounded font-medium transition-colors ${
               mode === 'hybrid'
-                ? 'bg-sky-500/20 border border-sky-500/35 text-sky-300 font-semibold'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-primary-soft text-on-primary-soft font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             Hybrid Search
           </button>
           <button
             onClick={() => setMode('semantic')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-all duration-200 ${
+            className={`px-2.5 py-1 rounded font-medium transition-colors ${
               mode === 'semantic'
-                ? 'bg-sky-500/20 border border-sky-500/35 text-sky-300 font-semibold'
-                : 'text-slate-400 hover:text-white'
+                ? 'bg-primary-soft text-on-primary-soft font-semibold'
+                : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             Vector Only
@@ -64,19 +64,19 @@ export const SemanticSearchWidget: React.FC<SemanticSearchWidgetProps> = ({
 
       <form onSubmit={handleSubmit} className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-3.5 h-3.5 text-on-surface-variant absolute left-3 top-2.5" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search emails, invoices, agreements, or tasks..."
-            className="w-full glass-inset rounded-xl pl-9 pr-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500/60 transition"
+            className="w-full bg-surface-container-lowest border border-outline-variant rounded pl-9 pr-3 py-2 text-xs text-on-surface placeholder-outline focus:outline-none focus:border-primary transition"
           />
         </div>
         <button
           type="submit"
           disabled={isLoading}
-          className="btn-primary text-xs px-4 py-2"
+          className="bg-primary hover:bg-primary-container text-on-primary text-xs px-4 py-2 rounded font-medium disabled:opacity-50 transition-colors"
         >
           {isLoading ? 'Searching...' : 'Search'}
         </button>
@@ -85,10 +85,10 @@ export const SemanticSearchWidget: React.FC<SemanticSearchWidgetProps> = ({
       {/* Search Results */}
       {(hasSearched || results.length > 0) && !isLoading && (
         <div className="flex items-center justify-between pt-1">
-          <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+          <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider">
             Retrieved Snippets
           </span>
-          <span className="text-[10px] text-slate-400 tabular-mono">
+          <span className="text-[10px] text-on-surface-variant tabular-mono">
             {results.length} item{results.length !== 1 ? 's' : ''} found
           </span>
         </div>
@@ -101,10 +101,10 @@ export const SemanticSearchWidget: React.FC<SemanticSearchWidgetProps> = ({
             return (
               <div
                 key={item.id}
-                className={`glass-inset rounded-xl p-3 space-y-2 text-xs border transition-all duration-200 ${
+                className={`bg-surface-container-lowest rounded p-3 space-y-2 text-xs border transition-colors ${
                   isHighlighted
-                    ? 'border-sky-400/75 shadow-[0_0_24px_-4px_rgba(56,189,248,0.45)]'
-                    : 'border-white/[0.06] hover:border-sky-500/35'
+                    ? 'border-primary ring-2 ring-primary/20'
+                    : 'border-outline-variant hover:border-outline'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -112,24 +112,24 @@ export const SemanticSearchWidget: React.FC<SemanticSearchWidgetProps> = ({
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] tabular-mono uppercase shrink-0 ${
                         item.source_type === 'DOCUMENT'
-                          ? 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
-                          : 'bg-sky-500/15 text-sky-300 border border-sky-500/30'
+                          ? 'bg-primary-soft text-on-primary-soft'
+                          : 'bg-secondary-soft text-on-secondary-soft'
                       }`}
                     >
                       {item.source_type}
                     </span>
-                    <span className="font-medium text-slate-200 truncate">{item.source_name}</span>
+                    <span className="font-medium text-on-surface truncate">{item.source_name}</span>
                     {item.page_number && (
-                      <span className="text-[10px] bg-white/[0.05] text-slate-400 px-1.5 py-0.5 rounded tabular-mono shrink-0">
+                      <span className="text-[10px] bg-surface-container-low text-on-surface-variant px-1.5 py-0.5 rounded tabular-mono shrink-0 border border-outline-variant">
                         p.{item.page_number}
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px] tabular-mono text-emerald-300 font-medium bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/25 shrink-0">
+                  <div className="text-[10px] tabular-mono text-on-success-container font-medium bg-success-container px-2 py-0.5 rounded shrink-0">
                     {Math.round(item.similarity_score * 100)}% match
                   </div>
                 </div>
-                <p className="text-slate-300 tabular-mono text-[11px] leading-relaxed line-clamp-3 bg-ink/50 p-2.5 rounded-lg border border-white/[0.05]">
+                <p className="text-on-surface-variant tabular-mono text-[11px] leading-relaxed line-clamp-3 bg-surface-container-low p-2.5 rounded border border-outline-variant">
                   {item.chunk_text}
                 </p>
               </div>
@@ -139,7 +139,7 @@ export const SemanticSearchWidget: React.FC<SemanticSearchWidgetProps> = ({
       )}
 
       {hasSearched && !isLoading && results.length === 0 && (
-        <div className="text-center py-8 text-xs text-zinc-500">
+        <div className="text-center py-8 text-xs text-on-surface-variant">
           No matching results found. Try another search keyword or switch search modes.
         </div>
       )}

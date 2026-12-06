@@ -94,18 +94,18 @@ export const SearchRAGView: React.FC = () => {
   const filterChips: FilterChip[] = ['All', 'Actions', 'OCR Docs', 'High Confidence'];
 
   return (
-    <div className="space-y-5 font-sans">
+    <div className="flex-1 bg-surface-container-lowest border-x border-outline-variant p-6 font-body space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between border-b border-white/[0.06] pb-3.5 gap-3">
+      <div className="flex flex-wrap items-center justify-between border-b border-outline-variant pb-4 gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2 tracking-tight">
-            <span>Semantic Search & Grounded RAG Terminal</span>
-            <span className="text-[10px] tabular-mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 tracking-wider">
+          <h2 className="font-headline text-2xl font-bold text-on-surface flex items-center gap-2">
+            <span>Grounded RAG Search</span>
+            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary-soft text-on-primary-soft tracking-wider font-medium">
               pgvector 768-d
             </span>
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Query indexed email messages and attachments with pgvector cosine similarity and source-linked citation synthesis.
+          <p className="text-xs text-on-surface-variant mt-0.5">
+            768-dimensional pgvector retrieval with cross-encoder re-ranking and verifiable thread citations.
           </p>
         </div>
 
@@ -113,9 +113,9 @@ export const SearchRAGView: React.FC = () => {
           <button
             onClick={handleReindex}
             disabled={isIndexing}
-            className="flex items-center gap-1.5 bg-white/[0.03] hover:bg-white/[0.07] text-zinc-200 border border-white/[0.08] hover:border-cyan-500/35 text-xs px-3 py-1.5 rounded-lg transition-all duration-200 ease-out font-medium disabled:opacity-50 active:scale-[0.99]"
+            className="inline-flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs px-3 py-1.5 font-medium disabled:opacity-50 transition-colors"
           >
-            <RefreshCw className={`w-3 h-3 text-cyan-400 ${isIndexing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3 h-3 text-primary ${isIndexing ? 'animate-spin' : ''}`} />
             <span>{isIndexing ? 'Indexing...' : 'Re-Index Mailbox'}</span>
           </button>
         </div>
@@ -125,40 +125,40 @@ export const SearchRAGView: React.FC = () => {
       <div className="space-y-2.5">
         <form
           onSubmit={handleCommandSubmit}
-          className="relative flex items-center gap-2 glass-strong focus-within:border-sky-500/60 focus-within:ring-2 focus-within:ring-sky-500/20 rounded-full px-4 py-2 transition-all duration-200"
+          className="flex items-center gap-2 rounded border border-outline-variant bg-surface-container-low px-3 py-2 focus-within:border-primary focus-within:bg-surface-container-lowest transition-colors"
         >
-          <Search className="w-4 h-4 text-sky-400 shrink-0" />
+          <Search className="w-4 h-4 text-on-surface-variant shrink-0" />
           <input
             type="text"
             value={commandQuery}
             onChange={(e) => setCommandQuery(e.target.value)}
-            placeholder="Run hybrid search & grounded AI synthesis across emails and OCR docs..."
-            className="flex-1 bg-transparent text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none"
+            placeholder="Ask Grounded RAG across threads, contracts, and invoices..."
+            className="flex-1 bg-transparent border-0 p-0 text-sm text-on-surface placeholder-outline focus:outline-none focus:ring-0"
           />
-          <kbd className="hidden sm:inline-flex items-center text-[10px] tabular-mono bg-white/[0.06] text-slate-300 px-2 py-0.5 rounded-full border border-white/[0.09]">
+          <kbd className="hidden sm:inline-flex items-center font-mono text-[10px] bg-surface-container-lowest text-on-surface-variant px-1.5 py-0.5 rounded border border-outline-variant">
             ⌘K
           </kbd>
           <button
             type="submit"
             disabled={isSearching || isRAGLoading}
-            className="btn-primary text-xs px-3.5 py-1.5 rounded-full shrink-0"
+            className="rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-medium px-3 py-1.5 disabled:opacity-50 flex items-center gap-1.5 shrink-0 transition-colors"
           >
             <Sparkles className="w-3 h-3" />
-            <span>{isSearching || isRAGLoading ? 'Running...' : 'Execute'}</span>
+            <span>{isSearching || isRAGLoading ? 'Running...' : 'Run Query'}</span>
           </button>
         </form>
 
         {/* Compact Filter Chips & Suggested Queries */}
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {filterChips.map((chip) => (
               <button
                 key={chip}
                 onClick={() => setActiveFilter(chip)}
-                className={`text-[11px] px-2.5 py-1 rounded-full border transition-all duration-200 ease-out active:scale-[0.99] ${
+                className={`text-xs px-2.5 py-1 rounded font-medium transition-colors ${
                   activeFilter === chip
-                    ? 'bg-sky-500/20 text-sky-300 border-sky-500/35 font-semibold'
-                    : 'bg-white/[0.03] text-slate-400 hover:text-slate-200 border-white/[0.07]'
+                    ? 'bg-primary-soft text-on-primary-soft font-semibold'
+                    : 'bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
                 }`}
               >
                 {chip}
@@ -167,7 +167,7 @@ export const SearchRAGView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-500 text-[10px] font-medium uppercase tracking-wider mr-0.5">Prompts:</span>
+            <span className="text-on-surface-variant text-[10px] font-semibold uppercase tracking-wider mr-0.5">Prompts:</span>
             {sampleQueries.slice(0, 2).map((q, idx) => (
               <button
                 key={idx}
@@ -175,9 +175,9 @@ export const SearchRAGView: React.FC = () => {
                   setCommandQuery(q);
                   handleAskRAG(q);
                 }}
-                className="bg-white/[0.03] hover:bg-white/[0.06] text-slate-400 hover:text-sky-300 border border-white/[0.07] hover:border-sky-500/35 px-2.5 py-1 rounded-full transition-all duration-200 text-[11px] flex items-center gap-1 active:scale-[0.99]"
+                className="bg-surface-container-low hover:bg-primary-soft text-on-surface hover:text-on-primary-soft border border-outline-variant px-2.5 py-1 rounded transition-colors text-xs flex items-center gap-1"
               >
-                <MessageSquare className="w-3 h-3 text-indigo-400" />
+                <MessageSquare className="w-3 h-3 text-primary" />
                 <span className="truncate max-w-[200px]">{q}</span>
               </button>
             ))}
@@ -186,12 +186,12 @@ export const SearchRAGView: React.FC = () => {
       </div>
 
       {indexMessage && (
-        <div className="glass border-emerald-500/30 text-emerald-300 text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between">
+        <div className="bg-success-container border border-success/25 text-on-success-container text-xs px-3.5 py-2.5 rounded flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
             <span className="tabular-mono">{indexMessage}</span>
           </div>
-          <button onClick={() => setIndexMessage(null)} className="text-slate-400 hover:text-white p-1">
+          <button onClick={() => setIndexMessage(null)} className="text-on-success-container hover:opacity-75 p-1">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>

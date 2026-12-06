@@ -90,25 +90,25 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     >
       {children}
 
-      {/* Aurora Glass Floating Notification Stack */}
+      {/* Floating Notification Stack */}
       <div
         className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"
         aria-live="polite"
       >
         <AnimatePresence>
         {toasts.map((t) => {
-          let borderClasses = 'border-white/[0.08] bg-ink-panel/90 text-slate-200 backdrop-blur-xl shadow-2xl';
-          let icon = <Info className="w-4 h-4 text-slate-400 shrink-0" />;
+          let borderClasses = 'border-outline-variant bg-surface-container-lowest text-on-surface shadow-lg';
+          let icon = <Info className="w-4 h-4 text-primary shrink-0" />;
 
           if (t.type === 'error') {
-            borderClasses = 'border-rose-500/30 bg-ink-panel/90 text-slate-100 backdrop-blur-xl shadow-2xl';
-            icon = <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />;
+            borderClasses = 'border-secondary/30 bg-secondary-soft text-on-secondary-soft shadow-lg';
+            icon = <AlertCircle className="w-4 h-4 text-secondary shrink-0" />;
           } else if (t.type === 'success') {
-            borderClasses = 'border-emerald-500/30 bg-ink-panel/90 text-slate-100 backdrop-blur-xl shadow-2xl';
-            icon = <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />;
+            borderClasses = 'border-success/30 bg-success-container text-on-success-container shadow-lg';
+            icon = <CheckCircle2 className="w-4 h-4 text-success shrink-0" />;
           } else if (t.type === 'warning') {
-            borderClasses = 'border-amber-500/30 bg-ink-panel/90 text-slate-100 backdrop-blur-xl shadow-2xl';
-            icon = <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />;
+            borderClasses = 'border-warning/30 bg-warning-container text-on-warning-container shadow-lg';
+            icon = <AlertTriangle className="w-4 h-4 text-warning shrink-0" />;
           }
 
           return (
@@ -119,13 +119,13 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-              className={`pointer-events-auto border rounded-2xl p-3.5 text-xs backdrop-blur-xl flex items-start gap-2.5 ${borderClasses} shadow-2xl`}
+              className={`pointer-events-auto border rounded p-3.5 text-xs flex items-start gap-2.5 ${borderClasses}`}
             >
               <div className="pt-0.5">{icon}</div>
               <div className="flex-1 font-medium leading-relaxed break-words">{t.message}</div>
               <button
                 onClick={() => removeToast(t.id)}
-                className="text-slate-500 hover:text-white p-0.5 rounded transition"
+                className="text-on-surface-variant hover:text-on-surface p-0.5 rounded transition"
                 title="Dismiss"
               >
                 <X className="w-3.5 h-3.5" />
@@ -136,28 +136,28 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         </AnimatePresence>
       </div>
 
-      {/* Aurora Glass Confirmation Dialog */}
+      {/* Confirmation Dialog */}
       {confirmation && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="bg-[#0f0f12] border border-white/[0.09] text-[#ededed] shadow-[0_16px_50px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.08)] rounded-xl max-w-md w-full p-5 space-y-3.5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 backdrop-blur-sm p-4">
+          <div className="bg-surface-container-lowest border border-outline-variant text-on-surface shadow-xl rounded max-w-md w-full p-5 space-y-3.5">
             <div className="flex items-center gap-2.5">
               {confirmation.isDanger ? (
-                <div className="w-7 h-7 rounded-lg bg-rose-950/60 border border-rose-500/30 flex items-center justify-center text-rose-400">
+                <div className="w-7 h-7 rounded bg-secondary-soft border border-secondary/30 flex items-center justify-center text-secondary">
                   <AlertTriangle className="w-4 h-4" />
                 </div>
               ) : (
-                <div className="w-7 h-7 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <div className="w-7 h-7 rounded bg-primary-soft border border-outline-variant flex items-center justify-center text-primary">
                   <Info className="w-4 h-4" />
                 </div>
               )}
-              <h3 className="text-xs font-semibold text-white tracking-tight">
+              <h3 className="font-headline text-sm font-semibold text-on-surface tracking-tight">
                 {confirmation.title || 'Confirm Action'}
               </h3>
             </div>
-            <p className="text-xs text-zinc-400 leading-relaxed">
+            <p className="text-xs text-on-surface-variant leading-relaxed">
               {confirmation.message}
             </p>
-            <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-white/[0.06]">
+            <div className="flex items-center justify-end gap-2 pt-2.5 border-t border-outline-variant">
               <button
                 type="button"
                 onClick={() => {
@@ -165,7 +165,7 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                   setConfirmation(null);
                   onCancel?.();
                 }}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition active:scale-95"
+                className="px-3 py-1.5 rounded text-xs font-medium text-on-surface bg-surface-container-low hover:bg-surface-container border border-outline-variant transition"
               >
                 {confirmation.cancelLabel || 'Cancel'}
               </button>
@@ -176,10 +176,10 @@ export const ToastProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                   setConfirmation(null);
                   await onConfirm();
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium text-white transition active:scale-95 ${
+                className={`px-3 py-1.5 rounded text-xs font-medium transition ${
                   confirmation.isDanger
-                    ? 'bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 shadow-sm'
-                    : 'bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12]'
+                    ? 'bg-secondary hover:opacity-90 text-white'
+                    : 'bg-primary hover:bg-primary-container text-on-primary'
                 }`}
               >
                 {confirmation.confirmLabel || 'Confirm'}

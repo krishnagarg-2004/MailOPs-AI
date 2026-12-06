@@ -192,28 +192,28 @@ export const GmailSyncWidget: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="w-full rounded-xl glass p-3 text-xs text-slate-500 space-y-2">
-        <div className="h-3 skeleton w-2/3"></div>
-        <div className="h-2 skeleton w-1/2"></div>
+      <div className="w-full rounded border border-outline-variant bg-surface-container-lowest p-3 text-xs text-on-surface-variant space-y-2 animate-pulse">
+        <div className="h-3 bg-surface-container rounded w-2/3"></div>
+        <div className="h-2 bg-surface-container rounded w-1/2"></div>
       </div>
     );
   }
 
   if (!statusData?.connected) {
     return (
-      <div className="w-full rounded-xl glass accent-top p-3 text-slate-300 space-y-2.5">
+      <div className="w-full rounded border border-outline-variant bg-surface-container-lowest p-3 text-on-surface space-y-2.5">
         <div>
-          <h3 className="text-xs font-medium text-white flex items-center gap-1.5">
-            <Mail className="w-3.5 h-3.5 text-sky-400" />
+          <h3 className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
+            <Mail className="w-3.5 h-3.5 text-primary" />
             Gmail Disconnected
           </h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+          <p className="mt-1 text-[11px] leading-relaxed text-on-surface-variant">
             Your Google authorization expired or is not connected. Reconnect to sync emails and drafts.
           </p>
         </div>
         <a
           href={`${API_BASE_URL}/api/v1/auth/google/login`}
-          className="w-full btn-primary px-3 py-1.5 text-[11px]"
+          className="w-full inline-flex items-center justify-center gap-1.5 rounded bg-primary hover:bg-primary-container px-3 py-1.5 text-[11px] font-medium text-on-primary transition-colors"
         >
           <RefreshCw className="w-3 h-3" />
           <span>Reconnect Google</span>
@@ -227,29 +227,29 @@ export const GmailSyncWidget: React.FC = () => {
   const isSuccess = syncState?.sync_status === 'COMPLETED';
 
   return (
-    <div className="w-full rounded-xl glass accent-top p-3 text-slate-100">
+    <div className="w-full rounded border border-outline-variant bg-surface-container-lowest p-3 text-on-surface">
       {/* Header */}
       <div className="mb-2.5">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold text-white flex items-center gap-1.5 tracking-tight">
+          <h3 className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
             <span>Gmail Ingestion</span>
           </h3>
           <span
-            className={`w-2 h-2 rounded-full transition-all duration-300 ${
+            className={`w-2 h-2 rounded-full ${
               isSyncing || isLoadingOlder
-                ? 'bg-sky-400 animate-soft-pulse shadow-[0_0_8px_rgba(56,189,248,0.85)]'
+                ? 'bg-primary animate-pulse'
                 : isSuccess
-                ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.55)]'
+                ? 'bg-success'
                 : isFailed
-                ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.45)]'
-                : 'bg-slate-600'
+                ? 'bg-secondary'
+                : 'bg-outline'
             }`}
             title={`Status: ${syncState?.sync_status || 'IDLE'}`}
           />
         </div>
 
         <p
-          className="mt-0.5 truncate text-[11px] text-slate-400 tabular-mono"
+          className="mt-0.5 truncate text-[11px] text-on-surface-variant tabular-mono"
           title={statusData.email || ''}
         >
           {statusData.email || 'Gmail account'}
@@ -257,11 +257,11 @@ export const GmailSyncWidget: React.FC = () => {
       </div>
 
       {/* Sync Information Card */}
-      <div className="rounded-lg glass-inset p-2 space-y-1.5">
+      <div className="rounded bg-surface-container-low border border-outline-variant p-2 space-y-1.5">
         {/* Live SSE Notification Toast */}
         {liveEventMessage && (
-          <div className="flex items-center gap-1.5 rounded bg-sky-500/10 border border-sky-500/25 px-2 py-1 text-[10px] text-sky-200">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-ping shrink-0" />
+          <div className="flex items-center gap-1.5 rounded bg-primary-soft border border-primary/20 px-2 py-1 text-[10px] text-on-primary-soft">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping shrink-0" />
             <span className="truncate">{liveEventMessage}</span>
           </div>
         )}
@@ -269,18 +269,18 @@ export const GmailSyncWidget: React.FC = () => {
         <div className="grid grid-cols-2 gap-1.5">
           {/* Status */}
           <div className="min-w-0">
-            <span className="block text-[9px] font-medium uppercase tracking-wider text-slate-500">
+            <span className="block text-[9px] font-medium uppercase tracking-wider text-on-surface-variant">
               State
             </span>
             <div
               className={`mt-0.5 truncate text-[11px] font-semibold tabular-mono ${
                 isSuccess
-                  ? 'text-emerald-400'
+                  ? 'text-success'
                   : isFailed
-                  ? 'text-rose-400'
+                  ? 'text-secondary'
                   : isSyncing
-                  ? 'text-sky-400'
-                  : 'text-slate-300'
+                  ? 'text-primary'
+                  : 'text-on-surface'
               }`}
             >
               {isSyncing ? 'SYNCING' : syncState?.sync_status || 'IDLE'}
@@ -289,20 +289,20 @@ export const GmailSyncWidget: React.FC = () => {
 
           {/* Messages */}
           <div className="min-w-0 text-right">
-            <span className="block text-[9px] font-medium uppercase tracking-wider text-slate-500">
+            <span className="block text-[9px] font-medium uppercase tracking-wider text-on-surface-variant">
               Archived
             </span>
-            <div className="mt-0.5 text-xs font-semibold text-white tabular-mono">
+            <div className="mt-0.5 text-xs font-semibold text-on-surface tabular-mono">
               {syncState?.synced_message_count || 0}
             </div>
           </div>
 
           {/* Last Synced */}
-          <div className="col-span-2 border-t hairline pt-1.5 flex items-center justify-between">
-            <span className="text-[9px] font-medium uppercase tracking-wider text-slate-500">
+          <div className="col-span-2 border-t border-outline-variant pt-1.5 flex items-center justify-between">
+            <span className="text-[9px] font-medium uppercase tracking-wider text-on-surface-variant">
               Last Sync
             </span>
-            <span className="text-[10px] tabular-mono text-slate-400">
+            <span className="text-[10px] tabular-mono text-on-surface-variant">
               {syncState?.last_synced_at
                 ? new Date(syncState.last_synced_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
                 : 'Never'}
@@ -317,15 +317,15 @@ export const GmailSyncWidget: React.FC = () => {
           onClick={triggerSync}
           disabled={isSyncing || isLoadingOlder}
           data-sync-button="true"
-          className={`w-full px-2.5 py-1.5 text-xs ${
+          className={`w-full rounded px-2.5 py-1.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
             isSyncing
-              ? 'rounded-lg cursor-not-allowed bg-slate-800/70 text-slate-400 flex items-center justify-center gap-1.5'
-              : 'btn-primary'
+              ? 'cursor-not-allowed bg-surface-container text-on-surface-variant'
+              : 'bg-primary hover:bg-primary-container text-on-primary'
           }`}
         >
           {isSyncing ? (
             <>
-              <RefreshCw className="w-3 h-3 animate-spin text-sky-400" />
+              <RefreshCw className="w-3 h-3 animate-spin text-primary" />
               <span>Syncing Inbox...</span>
             </>
           ) : (
@@ -339,19 +339,19 @@ export const GmailSyncWidget: React.FC = () => {
         <button
           onClick={triggerSyncOlder}
           disabled={isSyncing || isLoadingOlder}
-          className={`w-full btn-ghost px-2.5 py-1.5 text-xs ${
+          className={`w-full rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface px-2.5 py-1.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
             isLoadingOlder ? 'cursor-not-allowed opacity-60' : ''
           }`}
           title="Fetch the next batch of 50 older emails from your Gmail archive"
         >
           {isLoadingOlder ? (
             <>
-              <RefreshCw className="w-2.5 h-2.5 animate-spin text-sky-400" />
+              <RefreshCw className="w-2.5 h-2.5 animate-spin text-primary" />
               <span>Loading Older...</span>
             </>
           ) : (
             <>
-              <ArrowDown className="w-3 h-3 text-slate-400" />
+              <ArrowDown className="w-3 h-3 text-on-surface-variant" />
               <span>Load Older (+50)</span>
             </>
           )}

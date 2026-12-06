@@ -128,27 +128,27 @@ export const DocumentsView: React.FC = () => {
   });
 
   return (
-    <div className="space-y-5 font-sans">
-      <div className="flex flex-wrap items-center justify-between border-b border-white/[0.06] pb-3.5 gap-3">
+    <div className="flex-1 bg-surface-container-lowest border-x border-outline-variant p-6 font-body space-y-5">
+      <div className="flex flex-wrap items-center justify-between border-b border-outline-variant pb-4 gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white flex items-center gap-2 tracking-tight">
-            <span>Document Intelligence & OCR Workspace</span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.04] text-zinc-400 border border-white/[0.08] tracking-wider">
+          <h2 className="font-headline text-2xl font-bold text-on-surface flex items-center gap-2">
+            <span>Documents &amp; OCR</span>
+            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary-soft text-on-primary-soft tracking-wider font-medium">
               Tesseract OCR
             </span>
           </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Extract native text, perform OCR page rendering, and parse structured invoice/contract metadata.
+          <p className="text-xs text-on-surface-variant mt-0.5">
+            Structured extractions from ingested PDF, DOCX, and telemetry attachments.
           </p>
         </div>
 
         {extraction?.extracted_text && (
           <button
             onClick={handleDownloadOcrText}
-            className="flex items-center gap-1.5 text-xs bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 border border-white/[0.08] hover:border-white/[0.14] px-3 py-1.5 rounded-lg transition font-medium shadow-sm active:scale-95"
+            className="flex items-center gap-1.5 text-xs bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant px-3 py-1.5 rounded transition font-medium"
             title="Download extracted plaintext file"
           >
-            <Download className="w-3.5 h-3.5 text-zinc-400" />
+            <Download className="w-3.5 h-3.5 text-primary" />
             <span>Download OCR Text (.txt)</span>
           </button>
         )}
@@ -156,25 +156,25 @@ export const DocumentsView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left Column: Attachment Browser */}
-        <div className="glass accent-top rounded-2xl p-3.5 space-y-3">
+        <div className="rounded border border-outline-variant bg-surface-container-low p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
               Attachments ({filteredAttachments.length})
             </h3>
-            <span className="text-[10px] text-slate-400 tabular-mono px-2 py-0.5 rounded bg-white/[0.04] border border-white/[0.07]">
+            <span className="text-[10px] text-on-surface-variant tabular-mono px-2 py-0.5 rounded bg-surface-container-lowest border border-outline-variant">
               Total: {attachments.length}
             </span>
           </div>
 
           {/* Search Box */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
+            <Search className="w-3.5 h-3.5 text-on-surface-variant absolute left-2.5 top-2" />
             <input
               type="text"
               placeholder="Search attachments..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full glass-inset rounded-full text-xs pl-8 pr-3 py-1.5 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-500/60 transition"
+              className="w-full bg-surface-container-lowest border border-outline-variant rounded text-xs pl-8 pr-3 py-1.5 text-on-surface placeholder-outline focus:outline-none focus:border-primary transition"
             />
           </div>
 
@@ -184,10 +184,10 @@ export const DocumentsView: React.FC = () => {
               <button
                 key={cat}
                 onClick={() => setCategoryFilter(cat)}
-                className={`px-2.5 py-1 rounded-full font-medium transition-all duration-200 ${
+                className={`px-2.5 py-1 rounded font-medium transition-colors ${
                   categoryFilter === cat
-                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/35 font-semibold'
-                    : 'bg-white/[0.03] text-slate-400 hover:text-white border border-white/[0.06]'
+                    ? 'bg-primary-soft text-on-primary-soft font-semibold'
+                    : 'bg-surface-container-lowest text-on-surface-variant hover:text-on-surface border border-outline-variant'
                 }`}
               >
                 {cat}
@@ -196,33 +196,33 @@ export const DocumentsView: React.FC = () => {
           </div>
 
           {isLoading ? (
-            <div className="text-xs text-slate-400 py-12 text-center space-y-2">
-              <span className="w-3.5 h-3.5 border-2 border-sky-400 border-t-transparent rounded-full animate-spin inline-block"></span>
+            <div className="text-xs text-on-surface-variant py-12 text-center space-y-2">
+              <span className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block"></span>
               <p>Loading attachments...</p>
             </div>
           ) : filteredAttachments.length === 0 ? (
-            <div className="text-xs text-slate-500 py-12 text-center">No matching attachments found.</div>
+            <div className="text-xs text-on-surface-variant py-12 text-center">No matching attachments found.</div>
           ) : (
             <div className="space-y-1.5 max-h-[500px] overflow-y-auto pr-1">
               {filteredAttachments.map((att) => (
                 <div
                   key={att.id}
                   onClick={() => handleSelectAttachment(att)}
-                  className={`p-2.5 rounded-xl border cursor-pointer transition-all duration-200 active:scale-[0.99] ${
+                  className={`p-2.5 rounded border cursor-pointer transition-colors ${
                     selectedAttachment?.id === att.id
-                      ? 'bg-sky-500/[0.1] border-l-2 border-l-sky-400 border-t-sky-500/25 border-r-sky-500/25 border-b-sky-500/25 shadow-sm'
-                      : 'glass-inset hover:border-sky-500/35 hover:bg-white/[0.04]'
+                      ? 'bg-primary-soft/60 border-primary border-l-2'
+                      : 'bg-surface-container-lowest border-outline-variant hover:bg-surface-container'
                   }`}
                 >
                   <div className="flex items-center justify-between text-xs mb-0.5">
-                    <span className="font-medium text-slate-200 truncate max-w-[170px]">
+                    <span className="font-semibold text-on-surface truncate max-w-[170px]">
                       {att.filename}
                     </span>
-                    <span className="text-[10px] text-slate-400 tabular-mono">
+                    <span className="text-[10px] text-on-surface-variant tabular-mono">
                       {(att.size_bytes / 1024).toFixed(1)} KB
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-500 tabular-mono truncate">
+                  <p className="text-[10px] text-on-surface-variant tabular-mono truncate">
                     {att.mime_type}
                   </p>
                 </div>
@@ -242,8 +242,8 @@ export const DocumentsView: React.FC = () => {
               onTriggerBusinessAnalysis={handleAnalyzeBusinessDoc}
             />
           ) : (
-            <div className="glass accent-top rounded-2xl p-16 text-center text-xs text-slate-400 space-y-2.5">
-              <div className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center justify-center mx-auto text-sky-400">
+            <div className="rounded border border-outline-variant bg-surface-container-low p-16 text-center text-xs text-on-surface-variant space-y-2.5">
+              <div className="w-10 h-10 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center mx-auto text-primary">
                 <FileText className="w-5 h-5" />
               </div>
               <p>Select an attachment to view extracted OCR page text or run business metadata extraction.</p>

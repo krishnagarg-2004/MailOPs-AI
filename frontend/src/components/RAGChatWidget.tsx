@@ -37,20 +37,20 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
   };
 
   return (
-    <div className="glass accent-top rounded-2xl p-4 sm:p-5 space-y-3.5 text-slate-100 font-sans">
-      <div className="border-b hairline pb-3 flex items-center justify-between">
+    <div className="rounded border border-outline-variant bg-surface-container-low p-4 sm:p-5 space-y-3.5 text-on-surface font-body">
+      <div className="border-b border-outline-variant pb-3 flex items-center justify-between">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-white flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-on-surface flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-primary" />
             <span>Grounded RAG Assistant</span>
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-on-surface-variant mt-0.5">
             Ask questions grounded strictly in your emails and OCR documents with interactive source citations.
           </p>
         </div>
         {isLoading && (
-          <span className="flex items-center gap-1.5 text-[10px] tabular-mono text-sky-300">
-            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 animate-soft-pulse" />
+          <span className="flex items-center gap-1.5 text-[10px] tabular-mono text-primary">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
             Synthesizing
           </span>
         )}
@@ -62,12 +62,12 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask e.g. What is the due date and total amount for the Acme invoice?"
-          className="flex-1 glass-inset rounded-xl px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-500/60 transition"
+          className="flex-1 bg-surface-container-lowest border border-outline-variant rounded px-3.5 py-2 text-xs text-on-surface placeholder-outline focus:outline-none focus:border-primary transition"
         />
         <button
           type="submit"
           disabled={isLoading}
-          className="bg-indigo-500 hover:bg-indigo-400 text-white text-xs px-4 py-2 rounded-xl font-semibold transition-all duration-200 ease-out disabled:opacity-50 shadow-[0_0_20px_-4px_rgba(99,102,241,0.5)] active:scale-[0.98] flex items-center gap-1.5"
+          className="bg-primary hover:bg-primary-container text-on-primary text-xs px-4 py-2 rounded font-medium disabled:opacity-50 flex items-center gap-1.5 transition-colors"
         >
           {isLoading ? (
             <span>Synthesizing...</span>
@@ -82,11 +82,11 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
 
       {/* Answer & Interactive Source-Linked Citations */}
       {(hasAsked || ragResponse) && !isLoading && ragResponse && (
-        <div className="glass-inset p-3.5 rounded-xl space-y-3">
-          <div className="text-xs text-slate-200 leading-relaxed font-sans">
+        <div className="bg-surface-container-lowest p-3.5 rounded border border-outline-variant space-y-3">
+          <div className="text-xs text-on-surface leading-relaxed font-body">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="font-semibold text-indigo-300 uppercase tracking-wider text-[10px]">
-                Grounded Synthesis
+              <span className="font-semibold text-primary uppercase tracking-wider text-[10px]">
+                Synthesized Answer · Grounded
               </span>
               {ragResponse.citations.length > 0 && (
                 <div className="flex items-center gap-1">
@@ -106,10 +106,10 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                           onHighlightSource?.(null);
                         }}
                         onClick={() => handleCitationActivate(idx, cit.source_name)}
-                        className={`text-[10px] tabular-mono px-1.5 py-0.5 rounded border transition-all duration-200 ${
+                        className={`text-[10px] tabular-mono px-1.5 py-0.5 rounded border transition-colors ${
                           isActive
-                            ? 'bg-sky-400 text-ink border-sky-300 font-bold shadow-[0_0_12px_rgba(56,189,248,0.6)]'
-                            : 'bg-sky-500/15 text-sky-300 border-sky-500/35 hover:bg-sky-500/25'
+                            ? 'bg-primary text-on-primary border-primary font-bold'
+                            : 'bg-primary-soft text-on-primary-soft border-primary/20 hover:bg-primary/20'
                         }`}
                         title={`Highlight source: ${cit.source_name}`}
                       >
@@ -120,15 +120,15 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                 </div>
               )}
             </div>
-            <p className="bg-ink/50 p-3 rounded-lg border border-white/[0.06] text-slate-200 leading-relaxed">
+            <p className="bg-surface-container-low p-3 rounded border border-outline-variant text-on-surface leading-relaxed">
               {ragResponse.answer}
             </p>
           </div>
 
           {/* Interactive Source Citations & Linked Snippets */}
           {ragResponse.citations.length > 0 && (
-            <div className="pt-2 border-t hairline space-y-2">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">
+            <div className="pt-2 border-t border-outline-variant space-y-2">
+              <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider block">
                 Source Citations ({ragResponse.citations.length}) — hover or click to highlight
               </span>
               <div className="space-y-1.5">
@@ -150,29 +150,29 @@ export const RAGChatWidget: React.FC<RAGChatWidgetProps> = ({
                         onHighlightSource?.(null);
                       }}
                       onClick={() => handleCitationActivate(idx, cit.source_name)}
-                      className={`p-2.5 rounded-xl border text-xs cursor-pointer transition-all duration-200 ${
+                      className={`p-2.5 rounded border text-xs cursor-pointer transition-colors ${
                         isActive
-                          ? 'bg-sky-500/[0.1] border-sky-400/75 shadow-[0_0_24px_-4px_rgba(56,189,248,0.4)]'
-                          : 'bg-ink/50 border-white/[0.06] hover:border-sky-500/35'
+                          ? 'bg-primary-soft/60 border-primary'
+                          : 'bg-surface-container-low border-outline-variant hover:border-primary/50'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-[10px] tabular-mono px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
+                          <span className="text-[10px] tabular-mono px-1.5 py-0.5 rounded bg-primary-soft text-on-primary-soft shrink-0">
                             [{num}]
                           </span>
-                          <FileText className="w-3 h-3 text-sky-400 shrink-0" />
-                          <strong className="text-slate-200 truncate">{cit.source_name}</strong>
+                          <FileText className="w-3 h-3 text-primary shrink-0" />
+                          <strong className="text-on-surface truncate">{cit.source_name}</strong>
                           {cit.page_number && (
-                            <span className="text-[10px] tabular-mono text-slate-500 shrink-0">p.{cit.page_number}</span>
+                            <span className="text-[10px] tabular-mono text-on-surface-variant shrink-0">p.{cit.page_number}</span>
                           )}
                         </div>
-                        <span className="text-[10px] tabular-mono text-emerald-300 shrink-0">
+                        <span className="text-[10px] tabular-mono text-on-success-container bg-success-container px-1.5 py-0.5 rounded shrink-0">
                           {Math.round(cit.similarity_score * 100)}%
                         </span>
                       </div>
                       {matchingChunk && (
-                        <p className="mt-1.5 text-[11px] text-slate-400 line-clamp-2 tabular-mono leading-relaxed">
+                        <p className="mt-1.5 text-[11px] text-on-surface-variant line-clamp-2 tabular-mono leading-relaxed">
                           {matchingChunk.chunk_text}
                         </p>
                       )}

@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Bolt,
   Command,
   Download,
   FileText,
@@ -25,7 +24,6 @@ interface WorkspaceShellProps {
   onQuickFilter: (cat: 'blocker' | 'invoice' | 'sla') => void;
   onSyncGmail?: () => void;
   isSyncing?: boolean;
-  onSeedDemo?: () => void;
   onExportDigest?: () => void;
   onOpenCommandPalette?: () => void;
   onLogout?: () => void;
@@ -50,7 +48,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   onQuickFilter,
   onSyncGmail,
   isSyncing = false,
-  onSeedDemo,
   onExportDigest,
   onOpenCommandPalette,
   onLogout,
@@ -255,15 +252,6 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             >
               <RefreshCw className={`w-3.5 h-3.5 text-primary ${isSyncing ? 'animate-spin' : ''}`} />
               <span>{isSyncing ? 'Syncing...' : 'Sync Gmail'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onSeedDemo}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant px-3 py-1.5 text-xs font-medium text-on-surface hover:bg-surface-container-low transition-colors"
-            >
-              <Bolt className="w-3.5 h-3.5 text-primary" />
-              <span>Seed Demo</span>
             </button>
 
             <button

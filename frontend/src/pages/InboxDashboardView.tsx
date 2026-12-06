@@ -796,15 +796,13 @@ export const InboxDashboardView: React.FC = () => {
               <p>No matching email threads.</p>
               <button
                 type="button"
-                onClick={async () => {
-                  try {
-                    await api.seedDemoData();
-                    fetchThreads(threadLimitRef.current);
-                  } catch {}
+                onClick={() => {
+                  const syncBtn = document.querySelector<HTMLButtonElement>('[data-sync-button]');
+                  syncBtn?.click();
                 }}
                 className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-container"
               >
-                Load Sample Enterprise Mailbox
+                Sync Gmail Inbox
               </button>
             </div>
           ) : (

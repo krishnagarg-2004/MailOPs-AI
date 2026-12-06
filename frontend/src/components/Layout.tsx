@@ -93,23 +93,6 @@ export const Layout: React.FC = () => {
     }
   };
 
-  const handleSeedDemo = () => {
-    requestConfirmation({
-      title: 'Seed Enterprise Demo Data',
-      message: 'Populate mailbox with simulated customer escalations, supplier invoices, and graph dependencies?',
-      confirmLabel: 'Load Demo Data',
-      onConfirm: async () => {
-        try {
-          const res = await api.seedDemoData();
-          toast.success(res.message || 'Demo data successfully loaded!');
-          setSyncNonce((n) => n + 1);
-        } catch (e: any) {
-          toast.error(`Demo seed failed: ${e.message}`);
-        }
-      },
-    });
-  };
-
   const handleExportDigest = async () => {
     try {
       await api.downloadDigestExport('markdown');
@@ -134,7 +117,6 @@ export const Layout: React.FC = () => {
         onQuickFilter={handleQuickFilter}
         onSyncGmail={handleSyncGmail}
         isSyncing={isSyncing}
-        onSeedDemo={handleSeedDemo}
         onExportDigest={handleExportDigest}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onLogout={logout}

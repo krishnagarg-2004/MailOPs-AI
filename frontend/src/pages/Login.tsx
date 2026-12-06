@@ -65,7 +65,7 @@ export const Login: React.FC = () => {
             className="w-full inline-flex items-center justify-center gap-1.5 rounded bg-primary py-2.5 text-xs font-semibold text-on-primary hover:bg-primary-container disabled:opacity-50 transition-colors"
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>Seed Demo Workspace</span>
+            <span>Try Interactive Demo</span>
           </button>
         </div>
       </div>

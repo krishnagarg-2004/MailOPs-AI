@@ -567,7 +567,7 @@ class GmailSyncService:
             batch_size = min(50, limit - len(candidate_ids))
             try:
                 list_resp = await self.client.list_messages(
-                    access_token, page_token=page_token, max_results=batch_size
+                    access_token, page_token=page_token, q="in:inbox", max_results=batch_size
                 )
             except Exception as batch_exc:
                 logger.error("Initial sync: list_messages failed: %s", batch_exc)
@@ -579,13 +579,19 @@ class GmailSyncService:
             if not msg_summaries:
                 break
 
+            new_on_page = 0
             for summary in msg_summaries:
                 msg_id = summary["id"]
                 if msg_id not in known_ids:
                     candidate_ids.append(msg_id)
                     known_ids.add(msg_id)
+                    new_on_page += 1
                 if len(candidate_ids) >= limit:
                     break
+
+            # Stop paginating once we hit a page where every recent message is already persisted
+            if new_on_page == 0:
+                break
 
             page_token = list_resp.get("nextPageToken")
             if not page_token:

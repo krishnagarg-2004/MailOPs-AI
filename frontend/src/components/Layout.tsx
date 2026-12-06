@@ -11,6 +11,7 @@ export interface WorkspaceOutletContext {
   quickFilter: 'all' | 'blocker' | 'invoice' | 'sla';
   setQuickFilter: (f: 'all' | 'blocker' | 'invoice' | 'sla') => void;
   syncNonce: number;
+  isSyncing: boolean;
 }
 
 const PATH_TO_VIEW: Record<string, NavView> = {
@@ -70,10 +71,31 @@ export const Layout: React.FC = () => {
       const res = await api.triggerGmailSync();
       if (res?.status === 'UP_TO_DATE') {
         toast.info(res.message || 'Mailbox is already up to date.');
-      } else {
-        toast.success(res.message || 'Gmail synchronization completed.');
-        setSyncNonce((n) => n + 1);
+        setIsSyncing(false);
+        return;
       }
+
+      // Poll /gmail/status until background sync finishes (COMPLETED or FAILED)
+      const startedAt = Date.now();
+      while (Date.now() - startedAt < 90000) {
+        await new Promise((r) => setTimeout(r, 1200));
+        try {
+          const statusRes = await api.getGmailStatus();
+          const st = statusRes?.sync_state?.sync_status;
+          if (st && st !== 'SYNCING') {
+            if (st === 'FAILED') {
+              toast.error(statusRes?.sync_state?.error_message || 'Gmail synchronization failed.');
+            } else {
+              toast.success('Gmail synchronization completed.');
+            }
+            setSyncNonce((n) => n + 1);
+            return;
+          }
+        } catch {
+          // Continue polling briefly on transient network hiccup
+        }
+      }
+      setSyncNonce((n) => n + 1);
     } catch (err: any) {
       const msg = err?.message || 'Gmail sync failed.';
       if (err?.status === 400 || err?.status === 401 || msg.toLowerCase().includes('oauth')) {
@@ -131,6 +153,7 @@ export const Layout: React.FC = () => {
               quickFilter,
               setQuickFilter,
               syncNonce,
+              isSyncing,
             } satisfies WorkspaceOutletContext
           }
         />

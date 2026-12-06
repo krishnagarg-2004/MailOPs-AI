@@ -88,6 +88,7 @@ export const InboxDashboardView: React.FC = () => {
   const quickFilter = outletCtx?.quickFilter ?? 'all';
   const setQuickFilter = outletCtx?.setQuickFilter;
   const syncNonce = outletCtx?.syncNonce ?? 0;
+  const parentIsSyncing = outletCtx?.isSyncing ?? false;
 
   const [threads, setThreads] = useState<EmailThreadSummary[]>([]);
   const [selectedThread, setSelectedThread] = useState<EmailThreadSummary | null>(null);
@@ -785,10 +786,12 @@ export const InboxDashboardView: React.FC = () => {
 
         {/* Scrollable Table Container */}
         <div className="thread-scroll flex-1 min-h-0 max-h-[calc(100vh-280px)] overflow-y-scroll overflow-x-auto">
-          {isLoadingThreads ? (
+          {isLoadingThreads || isSyncing || parentIsSyncing ? (
             <div className="text-xs text-on-surface-variant py-16 text-center space-y-2">
-              <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block"></span>
-              <p>{syncProgressMsg || 'Loading mailbox threads...'}</p>
+              <span className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block"></span>
+              <p className="font-medium text-on-surface">
+                {syncProgressMsg || (isSyncing || parentIsSyncing ? 'Syncing Gmail... Waiting for all emails to finish' : 'Loading mailbox threads...')}
+              </p>
             </div>
           ) : rows.length === 0 ? (
             <div className="text-xs text-on-surface-variant py-16 text-center space-y-3">

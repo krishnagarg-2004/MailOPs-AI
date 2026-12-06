@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 import json
 import uuid
 from typing import Any
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -95,7 +95,14 @@ class GmailRepository:
         if history_id is not None:
             update_dict["history_id"] = stmt.excluded.history_id
         if last_message_at is not None:
-            update_dict["last_message_at"] = stmt.excluded.last_message_at
+            update_dict["last_message_at"] = case(
+                (
+                    EmailThread.last_message_at.is_(None)
+                    | (stmt.excluded.last_message_at > EmailThread.last_message_at),
+                    stmt.excluded.last_message_at,
+                ),
+                else_=EmailThread.last_message_at,
+            )
 
         stmt = stmt.on_conflict_do_update(
             constraint="uq_user_gmail_thread",

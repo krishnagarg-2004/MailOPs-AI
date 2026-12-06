@@ -54,6 +54,10 @@ else:
 @pytest.fixture(scope="function")
 def db_session() -> Generator[Session, None, None]:
     """Provide a clean database session for each test function, creating/dropping schema per test."""
+    if not str(test_engine.url).startswith("sqlite"):
+        with test_engine.connect() as conn:
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+            conn.commit()
     Base.metadata.create_all(bind=test_engine)
     session_factory = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
     session = session_factory()

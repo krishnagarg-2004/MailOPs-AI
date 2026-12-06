@@ -36,8 +36,10 @@ def test_docx_parser_zip_bomb_protection(tmp_path: Path):
     assert "not a valid DOCX/ZIP archive" in str(exc_info.value)
 
 
-def test_pdf_parser_native_text_extraction(tmp_path: Path):
+def test_pdf_parser_native_text_extraction(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    import pdf2image
     import pypdf
+
     pdf_path = tmp_path / "sample.pdf"
     writer = pypdf.PdfWriter()
     page = writer.add_blank_page(width=300, height=300)
@@ -46,6 +48,11 @@ def test_pdf_parser_native_text_extraction(tmp_path: Path):
     writer.add_outline_item("Title", 0)
     with open(pdf_path, "wb") as f:
         writer.write(f)
+
+    def _raise_poppler_missing(*args, **kwargs):
+        raise RuntimeError("Unable to get page count. Is poppler installed and in PATH?")
+
+    monkeypatch.setattr(pdf2image, "convert_from_path", _raise_poppler_missing)
 
     # Use a real text PDF if possible, or verify PDFParser threshold logic
     # When blank, avg_chars < 30 -> triggers OCR fallback

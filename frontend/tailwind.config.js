@@ -10,6 +10,8 @@ export default {
         'primary-soft': '#DDE1FF',
         'on-primary-soft': '#001453',
         secondary: '#A73A00',
+        'secondary-container': '#FD651E',
+        'on-secondary-container': '#370E00',
         'secondary-soft': '#FFEDE7',
         'on-secondary-soft': '#5A1C00',
         success: '#15803D',

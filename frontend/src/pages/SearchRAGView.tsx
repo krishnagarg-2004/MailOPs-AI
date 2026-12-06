@@ -94,11 +94,11 @@ export const SearchRAGView: React.FC = () => {
   const filterChips: FilterChip[] = ['All', 'Actions', 'OCR Docs', 'High Confidence'];
 
   return (
-    <div className="flex-1 bg-surface-container-lowest border-x border-outline-variant p-6 font-body space-y-5">
+    <div className="flex-1 p-6 font-body space-y-5">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between border-b border-outline-variant pb-4 gap-3">
+      <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-headline text-2xl font-bold text-on-surface flex items-center gap-2">
+          <h2 className="font-headline text-base font-bold text-on-surface flex items-center gap-2">
             <span>Grounded RAG Search</span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary-soft text-on-primary-soft tracking-wider font-medium">
               pgvector 768-d
@@ -113,7 +113,7 @@ export const SearchRAGView: React.FC = () => {
           <button
             onClick={handleReindex}
             disabled={isIndexing}
-            className="inline-flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs px-3 py-1.5 font-medium disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs px-3 py-1.5 font-medium disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`w-3 h-3 text-primary ${isIndexing ? 'animate-spin' : ''}`} />
             <span>{isIndexing ? 'Indexing...' : 'Re-Index Mailbox'}</span>

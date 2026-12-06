@@ -9,13 +9,13 @@
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![pgvector](https://img.shields.io/badge/pgvector-0.7+-336791?style=flat-square&logo=postgresql)](https://github.com/pgvector/pgvector)
 [![Docker](https://img.shields.io/badge/Docker-Compose%20Ready-2496ED?style=flat-square&logo=docker)](docker-compose.yml)
-[![Theme](https://img.shields.io/badge/Theme-Aurora%20Glass-38BDF8?style=flat-square)](frontend/src/index.css)
+[![Theme](https://img.shields.io/badge/Theme-Alabaster%20%26%20Cobalt-00288E?style=flat-square)](frontend/src/index.css)
 
 ---
 
 <div align="center">
   <img src="docs/assets/mailops-app-dashboard.jpg" alt="MailOps AI Work Intelligence Workspace" width="100%" style="border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
-  <p><em>Desktop-class 3-Pane Work-Intelligence Terminal with Aurora Glass UI &amp; Framer Motion Transitions</em></p>
+  <p><em>Alabaster &amp; Cobalt Apollo/Hunter-Style Work-Intelligence Workspace with Collapsible Rail &amp; Slide-Over Inspector</em></p>
 </div>
 
 ---
@@ -76,7 +76,7 @@ Modern enterprise operations struggle with information fragmentation across emai
                                   ┌───────────────────────────┐
                                   │   Desktop-Class 3-Pane    │
                                   │   React 18 + Vite SPA     │
-                                  │ (Aurora Glass / Navy / Sky)│
+                                  │ (Alabaster & Cobalt UI)   │
                                   └─────────────┬─────────────┘
                                                 │ REST / Cross-Site Session Cookies
                                                 ▼

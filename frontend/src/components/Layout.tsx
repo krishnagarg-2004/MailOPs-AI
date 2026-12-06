@@ -1,28 +1,43 @@
 import React, { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
-import {
-  Inbox,
-  FileText,
-  Search,
-  Network,
-  Menu,
-  ChevronLeft,
-  MailCheck,
-  Command,
-  LogOut,
-  Zap,
-} from 'lucide-react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { api } from '../services/api';
-import { GmailSyncWidget } from './GmailSyncWidget';
 import { CommandPalette } from './CommandPalette';
+import { NavView, WorkspaceShell } from './WorkspaceShell';
+
+export interface WorkspaceOutletContext {
+  globalSearchQuery: string;
+  quickFilter: 'all' | 'blocker' | 'invoice' | 'sla';
+  setQuickFilter: (f: 'all' | 'blocker' | 'invoice' | 'sla') => void;
+  syncNonce: number;
+}
+
+const PATH_TO_VIEW: Record<string, NavView> = {
+  '/dashboard': 'inbox',
+  '/graph': 'graph',
+  '/search': 'rag',
+  '/documents': 'docs',
+};
+
+const VIEW_TO_PATH: Record<NavView, string> = {
+  inbox: '/dashboard',
+  graph: '/graph',
+  rag: '/search',
+  docs: '/documents',
+};
 
 export const Layout: React.FC = () => {
   const { user, logout } = useAuth();
   const { toast, requestConfirmation } = useToast();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [globalSearchQuery, setGlobalSearchQuery] = useState('');
+  const [quickFilter, setQuickFilter] = useState<'all' | 'blocker' | 'invoice' | 'sla'>('all');
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncNonce, setSyncNonce] = useState(0);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -35,165 +50,107 @@ export const Layout: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  const navItems = [
-    { path: '/dashboard', label: 'Inbox & AI Reply', icon: Inbox },
-    { path: '/documents', label: 'Documents & OCR', icon: FileText },
-    { path: '/search', label: 'Grounded RAG', icon: Search },
-    { path: '/graph', label: 'Action Graph', icon: Network },
-  ];
+  const activeView: NavView = PATH_TO_VIEW[location.pathname] ?? 'inbox';
+
+  const handleNavigate = (view: NavView) => {
+    navigate(VIEW_TO_PATH[view]);
+  };
+
+  const handleQuickFilter = (cat: 'blocker' | 'invoice' | 'sla') => {
+    setQuickFilter(cat);
+    if (location.pathname !== '/dashboard') {
+      navigate('/dashboard');
+    }
+  };
+
+  const handleSyncGmail = async () => {
+    if (isSyncing) return;
+    try {
+      setIsSyncing(true);
+      const res = await api.triggerGmailSync();
+      if (res?.status === 'UP_TO_DATE') {
+        toast.info(res.message || 'Mailbox is already up to date.');
+      } else {
+        toast.success(res.message || 'Gmail synchronization completed.');
+        setSyncNonce((n) => n + 1);
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Gmail sync failed.';
+      if (err?.status === 400 || err?.status === 401 || msg.toLowerCase().includes('oauth')) {
+        toast.warning('Google OAuth disconnected. Please reconnect Google in Login or Settings.');
+      } else {
+        toast.error(`Sync error: ${msg}`);
+      }
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+
+  const handleSeedDemo = () => {
+    requestConfirmation({
+      title: 'Seed Enterprise Demo Data',
+      message: 'Populate mailbox with simulated customer escalations, supplier invoices, and graph dependencies?',
+      confirmLabel: 'Load Demo Data',
+      onConfirm: async () => {
+        try {
+          const res = await api.seedDemoData();
+          toast.success(res.message || 'Demo data successfully loaded!');
+          setSyncNonce((n) => n + 1);
+        } catch (e: any) {
+          toast.error(`Demo seed failed: ${e.message}`);
+        }
+      },
+    });
+  };
+
+  const handleExportDigest = async () => {
+    try {
+      await api.downloadDigestExport('markdown');
+      toast.success('Executive digest downloaded.');
+    } catch (e: any) {
+      toast.error(`Export failed: ${e.message}`);
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-surface text-on-surface font-body flex flex-col">
-      {/* Alabaster & Cobalt Top Bar */}
-      <header className="h-14 bg-surface-container-lowest border-b border-outline-variant px-4 md:px-6 flex items-center justify-between shrink-0 sticky top-0 z-40">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setIsSidebarCollapsed((prev) => !prev)}
-            className="p-1.5 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container border border-transparent hover:border-outline-variant transition-colors"
-            title={isSidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-            aria-label="Toggle Navigation Sidebar"
-          >
-            {isSidebarCollapsed ? <Menu className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-          </button>
-
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded bg-primary text-on-primary">
-              <MailCheck className="w-4 h-4" />
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="font-headline text-sm font-bold tracking-tight text-on-surface">MailOps AI</span>
-              <span className="font-mono text-[10px] font-medium px-1.5 py-0.5 rounded bg-primary-soft text-on-primary-soft">
-                WORKSPACE
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2 md:gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              requestConfirmation({
-                title: 'Seed Enterprise Demo Data',
-                message: 'Populate mailbox with simulated customer escalations, supplier invoices, and graph dependencies?',
-                confirmLabel: 'Load Demo Data',
-                onConfirm: async () => {
-                  try {
-                    const res = await api.seedDemoData();
-                    toast.success(res.message || 'Demo data successfully loaded!');
-                    setTimeout(() => window.location.reload(), 600);
-                  } catch (e: any) {
-                    toast.error(`Demo seed failed: ${e.message}`);
-                  }
-                },
-              });
-            }}
-            className="inline-flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs px-2.5 py-1.5 font-medium transition-colors"
-            title="Populate account with sample enterprise data"
-          >
-            <Zap className="w-3.5 h-3.5 text-primary" />
-            <span className="hidden sm:inline">Seed Demo</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCommandPaletteOpen(true)}
-            className="inline-flex items-center gap-2 rounded border border-outline-variant bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface text-xs px-2.5 py-1.5 font-medium transition-colors"
-          >
-            <Command className="w-3.5 h-3.5 text-primary" />
-            <span className="hidden sm:inline">Jump to</span>
-            <kbd className="font-mono text-[10px] bg-surface-container-lowest text-on-surface-variant px-1.5 py-0.5 rounded border border-outline-variant">
-              ⌘K
-            </kbd>
-          </button>
-
-          <div className="hidden md:flex items-center gap-2.5 pl-3 border-l border-outline-variant">
-            <div className="w-7 h-7 rounded-full bg-primary-soft border border-outline-variant flex items-center justify-center font-semibold text-on-primary-soft text-xs select-none">
-              {user?.full_name ? user.full_name.charAt(0).toUpperCase() : user?.email ? user.email.charAt(0).toUpperCase() : 'U'}
-            </div>
-            <div className="text-right">
-              <div className="text-xs font-medium text-on-surface leading-tight">{user?.full_name || 'User Account'}</div>
-              <div className="font-mono text-[10px] text-on-surface-variant leading-tight">{user?.email}</div>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => logout()}
-            className="p-1.5 text-on-surface-variant hover:text-secondary hover:bg-secondary-soft rounded border border-transparent hover:border-outline-variant transition-colors"
-            title="Logout"
-            aria-label="Logout"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
-
-      {/* Main Application Body */}
-      <div className="flex flex-1 min-h-0">
-        {/* Left Rail Sidebar */}
-        <aside
-          className={`${
-            isSidebarCollapsed ? 'w-16' : 'w-60'
-          } shrink-0 bg-surface-container-low border-r border-outline-variant flex flex-col overflow-y-auto transition-all duration-150 z-30`}
-        >
-          <div className="p-3 border-b border-outline-variant">
-            {isSidebarCollapsed ? (
-              <div className="flex justify-center p-2 text-primary" title="Gmail Sync">
-                <Inbox className="w-4 h-4" />
-              </div>
-            ) : (
-              <GmailSyncWidget />
-            )}
-          </div>
-
-          <nav className="p-2 space-y-0.5">
-            {!isSidebarCollapsed && (
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant px-3 py-2">
-                Workspaces
-              </div>
-            )}
-
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  title={isSidebarCollapsed ? item.label : undefined}
-                  className={({ isActive }) =>
-                    `flex items-center ${isSidebarCollapsed ? 'justify-center px-2 py-2.5' : 'gap-2.5 px-3 py-2'} rounded text-xs font-medium transition-colors ${
-                      isActive
-                        ? 'bg-primary-soft text-on-primary-soft font-semibold'
-                        : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : 'text-on-surface-variant'}`} />
-                      {!isSidebarCollapsed && <span>{item.label}</span>}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
-        </aside>
-
-        {/* Main Workspace Area */}
-        <main className="flex-1 min-w-0 overflow-y-auto bg-surface flex flex-col">
-          <div className="max-w-[1600px] mx-auto w-full flex-1 flex flex-col">
-            <Outlet />
-          </div>
-        </main>
-      </div>
+    <>
+      <WorkspaceShell
+        activeView={activeView}
+        onNavigate={handleNavigate}
+        searchQuery={globalSearchQuery}
+        onSearchChange={(q) => {
+          setGlobalSearchQuery(q);
+          if (location.pathname !== '/dashboard' && q.trim()) {
+            navigate('/dashboard');
+          }
+        }}
+        onQuickFilter={handleQuickFilter}
+        onSyncGmail={handleSyncGmail}
+        isSyncing={isSyncing}
+        onSeedDemo={handleSeedDemo}
+        onExportDigest={handleExportDigest}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onLogout={logout}
+        userName={user?.full_name || 'Ops Desk'}
+        userEmail={user?.email || 'ops@mailops.ai'}
+        sseConnected
+      >
+        <Outlet
+          context={
+            {
+              globalSearchQuery,
+              quickFilter,
+              setQuickFilter,
+              syncNonce,
+            } satisfies WorkspaceOutletContext
+          }
+        />
+      </WorkspaceShell>
 
       <CommandPalette
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
       />
-    </div>
+    </>
   );
 };

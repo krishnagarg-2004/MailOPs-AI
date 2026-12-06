@@ -94,13 +94,13 @@ export const ActionGraphView: React.FC = () => {
   );
 
   return (
-    <div className="flex-1 bg-surface-container-lowest border-x border-outline-variant p-6 font-body space-y-5">
-      <div className="flex flex-wrap items-center justify-between border-b border-outline-variant pb-4 gap-3">
+    <div className="flex-1 p-6 font-body space-y-5">
+      <div className="rounded-lg bg-surface-container-lowest border border-outline-variant p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-headline text-2xl font-bold text-on-surface flex items-center gap-2">
-            <span>Operational Action Graph</span>
+          <h2 className="font-headline text-base font-bold text-on-surface flex items-center gap-2">
+            <span>Operational Dependency Graph</span>
             <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary-soft text-on-primary-soft tracking-wider font-medium">
-              BFS Dependency Engine
+              BFS Engine
             </span>
           </h2>
           <p className="text-xs text-on-surface-variant mt-0.5">

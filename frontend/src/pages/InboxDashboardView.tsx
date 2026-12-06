@@ -1,26 +1,94 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import {
-  Keyboard,
-  BarChart3,
-  Sparkles,
-  Reply,
-  Paperclip,
-  Search,
   ArrowDown,
+  ArrowUpDown,
+  BarChart3,
   Bot,
-  X,
-  Download,
+  CalendarPlus,
+  ChevronDown,
+  Keyboard,
   Mail,
+  Paperclip,
+  Sparkles,
+  X,
 } from 'lucide-react';
 import { EmailAnalysisCard } from '../components/EmailAnalysisCard';
+import { WorkspaceOutletContext } from '../components/Layout';
 import { ReplyDraftWidget } from '../components/ReplyDraftWidget';
 import { useToast } from '../context/ToastContext';
 import { EmailMessageSummary, EmailThreadSummary, api } from '../services/api';
 import { AIAnalysisResult, ActionStatusEnum } from '../types/ai';
 import { ReplyDraftResult, ToneEnum } from '../types/reply_draft';
 
+type FilterTab = 'all' | 'blocker' | 'invoice' | 'sla';
+type SortMode = 'recent' | 'messages' | 'priority';
+
+const SORT_LABELS: Record<SortMode, string> = {
+  recent: 'Sort: Recent',
+  messages: 'Sort: Messages ↓',
+  priority: 'Sort: Urgent First',
+};
+
+function classifyThread(t: EmailThreadSummary): {
+  categories: ('blocker' | 'invoice' | 'sla')[];
+  badge: string;
+  badgeVariant: 'secondary' | 'primary' | 'warning' | 'success' | 'neutral';
+  priorityScore: number;
+} {
+  const firstMsg = t.messages[0];
+  const text = `${firstMsg?.subject || ''} ${t.snippet || ''}`.toLowerCase();
+  const categories: ('blocker' | 'invoice' | 'sla')[] = [];
+
+  const isUrgent =
+    text.includes('urgent') ||
+    text.includes('blocker') ||
+    text.includes('failed') ||
+    text.includes('escalat') ||
+    text.includes('asap');
+  const isInvoice =
+    text.includes('invoice') ||
+    text.includes('payment') ||
+    text.includes('net 15') ||
+    Boolean(firstMsg?.has_attachments);
+  const isSla =
+    text.includes('sla') ||
+    text.includes('deadline') ||
+    text.includes('due') ||
+    text.includes('cutoff');
+
+  if (isUrgent) categories.push('blocker');
+  if (isInvoice) categories.push('invoice');
+  if (isSla) categories.push('sla');
+
+  if (isUrgent) {
+    return { categories, badge: 'P1 Blocker', badgeVariant: 'secondary', priorityScore: 95 };
+  }
+  if (isSla) {
+    return { categories, badge: 'SLA Risk', badgeVariant: 'warning', priorityScore: 85 };
+  }
+  if (isInvoice) {
+    return { categories, badge: 'Doc / Invoice', badgeVariant: 'primary', priorityScore: 70 };
+  }
+  return { categories, badge: 'Active', badgeVariant: 'neutral', priorityScore: 40 };
+}
+
+const BADGE_CLASSES: Record<'secondary' | 'primary' | 'warning' | 'success' | 'neutral', string> = {
+  secondary: 'bg-secondary-soft text-on-secondary-soft',
+  primary: 'bg-primary-soft text-on-primary-soft',
+  warning: 'bg-warning-container text-on-warning-container',
+  success: 'bg-success-container text-on-success-container',
+  neutral: 'bg-surface-container text-on-surface',
+};
+
 export const InboxDashboardView: React.FC = () => {
   const { toast, requestConfirmation } = useToast();
+  const outletCtx = useOutletContext<WorkspaceOutletContext | undefined>();
+  const globalSearchQuery = outletCtx?.globalSearchQuery ?? '';
+  const quickFilter = outletCtx?.quickFilter ?? 'all';
+  const setQuickFilter = outletCtx?.setQuickFilter;
+  const syncNonce = outletCtx?.syncNonce ?? 0;
+
   const [threads, setThreads] = useState<EmailThreadSummary[]>([]);
   const [selectedThread, setSelectedThread] = useState<EmailThreadSummary | null>(null);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
@@ -60,15 +128,22 @@ export const InboxDashboardView: React.FC = () => {
     draftRef.current = draft;
   }, [draft]);
 
-  // 3-Pane Filter & View States
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [filterMode, setFilterMode] = useState<'ALL' | 'UNREAD' | 'URGENT' | 'ACTIONS'>('ALL');
-  const [isInspectorOpen, setIsInspectorOpen] = useState<boolean>(true);
-  const [activeInspectorTab, setActiveInspectorTab] = useState<'INTELLIGENCE' | 'COPILOT'>('INTELLIGENCE');
+  // Table & Drawer states
+  const [filterMode, setFilterMode] = useState<FilterTab>(quickFilter);
+  const [sortMode, setSortMode] = useState<SortMode>('recent');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const [activeDrawerTab, setActiveDrawerTab] = useState<'INTELLIGENCE' | 'COPILOT'>('INTELLIGENCE');
+  const [showHistory, setShowHistory] = useState<boolean>(false);
+  const [showCalPopover, setShowCalPopover] = useState<boolean>(false);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [digestSummary, setDigestSummary] = useState<any>(null);
   const [showDigestModal, setShowDigestModal] = useState<boolean>(false);
   const [showShortcutsModal, setShowShortcutsModal] = useState<boolean>(false);
+
+  useEffect(() => {
+    setFilterMode(quickFilter);
+  }, [quickFilter]);
 
   const fetchThreads = async (customLimit?: number) => {
     try {
@@ -98,24 +173,7 @@ export const InboxDashboardView: React.FC = () => {
             handleSelectMessage(existingThread.messages[0], true);
           }
           return;
-        } else if (selectedThreadIdRef.current) {
-          return;
         }
-      }
-
-      if (data.length > 0 && !selectedThreadIdRef.current) {
-        setSelectedThread(data[0]);
-        setSelectedThreadId(data[0].id);
-        selectedThreadIdRef.current = data[0].id;
-        if (data[0].messages.length > 0) {
-          handleSelectMessage(data[0].messages[0]);
-        }
-      } else if (!selectedThreadIdRef.current) {
-        setSelectedThread(null);
-        setSelectedThreadId(null);
-        setSelectedMessage(null);
-        setAnalysis(null);
-        setDraft(null);
       }
     } catch {
       // Ignore background errors
@@ -123,6 +181,12 @@ export const InboxDashboardView: React.FC = () => {
       setIsLoadingThreads(false);
     }
   };
+
+  useEffect(() => {
+    if (syncNonce > 0) {
+      fetchThreads(threadLimitRef.current);
+    }
+  }, [syncNonce]);
 
   const handleSelectMessage = async (msg: EmailMessageSummary, retainExistingDraft = false) => {
     setSelectedMessage(msg);
@@ -154,6 +218,18 @@ export const InboxDashboardView: React.FC = () => {
         setDraft(null);
         draftRef.current = null;
       }
+    }
+  };
+
+  const openThreadDrawer = (t: EmailThreadSummary) => {
+    setSelectedThread(t);
+    setSelectedThreadId(t.id);
+    selectedThreadIdRef.current = t.id;
+    setIsDrawerOpen(true);
+    setShowHistory(false);
+    setShowCalPopover(false);
+    if (t.messages.length > 0) {
+      handleSelectMessage(t.messages[0]);
     }
   };
 
@@ -239,8 +315,8 @@ export const InboxDashboardView: React.FC = () => {
       const res = await api.generateReplyDraft(selectedMessage.id, tone);
       setDraft(res);
       draftRef.current = res;
-      setActiveInspectorTab('COPILOT');
-      if (!isInspectorOpen) setIsInspectorOpen(true);
+      setActiveDrawerTab('COPILOT');
+      setIsDrawerOpen(true);
       toast.success('AI reply drafted successfully!');
     } catch (err: any) {
       if (err.message?.includes('compose scope') || err.message?.includes('consent')) {
@@ -370,36 +446,58 @@ export const InboxDashboardView: React.FC = () => {
     }
   };
 
-  // Filter threads by search query and filter badge
-  const filteredThreads = threads.filter((t) => {
-    const firstMsg = t.messages[0];
-    const matchSearch =
-      !searchQuery ||
-      t.snippet?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      firstMsg?.subject?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      firstMsg?.sender?.toLowerCase().includes(searchQuery.toLowerCase());
-
-    if (!matchSearch) return false;
-
-    if (filterMode === 'URGENT') {
-      const subj = firstMsg?.subject?.toLowerCase() || '';
-      return subj.includes('urgent') || subj.includes('asap') || subj.includes('deadline');
+  const handleScheduleSlot = async (slot: string) => {
+    setShowCalPopover(false);
+    const firstAction = analysis?.extracted_items?.[0];
+    if (firstAction) {
+      try {
+        const res = await api.scheduleActionItem(firstAction.id, `[MailOps] ${firstAction.description} (${slot})`);
+        toast.success(`Scheduled on Google Calendar (${slot})`);
+        if (res?.calendar_url) {
+          window.open(res.calendar_url, '_blank', 'noopener,noreferrer');
+        }
+        return;
+      } catch (err: any) {
+        toast.error(`Calendar sync error: ${err.message}`);
+        return;
+      }
     }
-    if (filterMode === 'ACTIONS') {
-      return (t.messages.length > 1) || (firstMsg?.has_attachments);
-    }
-    return true;
-  });
+    toast.info(`Run Analyze (a) first to schedule an extracted action for ${slot}.`);
+  };
 
-  // Keyboard Shortcuts Listener
+  const enrichedThreads = useMemo(() => {
+    return threads.map((t) => ({
+      thread: t,
+      meta: classifyThread(t),
+    }));
+  }, [threads]);
+
+  const rows = useMemo(() => {
+    const q = globalSearchQuery.trim().toLowerCase();
+    return enrichedThreads
+      .filter(({ thread: t, meta }) => {
+        const firstMsg = t.messages[0];
+        const matchSearch =
+          !q ||
+          t.snippet?.toLowerCase().includes(q) ||
+          firstMsg?.subject?.toLowerCase().includes(q) ||
+          firstMsg?.sender?.toLowerCase().includes(q);
+        if (!matchSearch) return false;
+        if (filterMode === 'all') return true;
+        return meta.categories.includes(filterMode);
+      })
+      .sort((a, b) => {
+        if (sortMode === 'priority') return b.meta.priorityScore - a.meta.priorityScore;
+        if (sortMode === 'messages') return b.thread.messages.length - a.thread.messages.length;
+        return 0;
+      });
+  }, [enrichedThreads, globalSearchQuery, filterMode, sortMode]);
+
+  // Keyboard shortcuts
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (
-        target.tagName === 'INPUT' ||
-        target.tagName === 'TEXTAREA' ||
-        target.isContentEditable
-      ) {
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
         return;
       }
 
@@ -408,34 +506,28 @@ export const InboxDashboardView: React.FC = () => {
         setShowShortcutsModal((prev) => !prev);
       } else if (e.key === 'j' || e.key === 'ArrowDown') {
         e.preventDefault();
-        if (filteredThreads.length === 0) return;
-        const currentIndex = filteredThreads.findIndex((t) => t.id === selectedThread?.id);
-        const nextIndex = currentIndex < filteredThreads.length - 1 ? currentIndex + 1 : 0;
-        const nextThread = filteredThreads[nextIndex];
-        setSelectedThread(nextThread);
-        setSelectedThreadId(nextThread.id);
-        selectedThreadIdRef.current = nextThread.id;
-        if (nextThread.messages.length > 0) handleSelectMessage(nextThread.messages[0]);
+        if (rows.length === 0) return;
+        const idx = rows.findIndex((r) => r.thread.id === selectedThread?.id);
+        const next = rows[(idx + 1) % rows.length].thread;
+        openThreadDrawer(next);
       } else if (e.key === 'k' || e.key === 'ArrowUp') {
         e.preventDefault();
-        if (filteredThreads.length === 0) return;
-        const currentIndex = filteredThreads.findIndex((t) => t.id === selectedThread?.id);
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : filteredThreads.length - 1;
-        const prevThread = filteredThreads[prevIndex];
-        setSelectedThread(prevThread);
-        setSelectedThreadId(prevThread.id);
-        selectedThreadIdRef.current = prevThread.id;
-        if (prevThread.messages.length > 0) handleSelectMessage(prevThread.messages[0]);
+        if (rows.length === 0) return;
+        const idx = rows.findIndex((r) => r.thread.id === selectedThread?.id);
+        const prev = rows[(idx - 1 + rows.length) % rows.length].thread;
+        openThreadDrawer(prev);
       } else if (e.key.toLowerCase() === 'a') {
         e.preventDefault();
         handleTriggerAnalysis();
       } else if (e.key.toLowerCase() === 'r') {
         e.preventDefault();
-        setActiveInspectorTab('COPILOT');
-        if (!isInspectorOpen) setIsInspectorOpen(true);
+        setActiveDrawerTab('COPILOT');
+        setIsDrawerOpen(true);
       } else if (e.key.toLowerCase() === 'x') {
         e.preventDefault();
-        setIsInspectorOpen((prev) => !prev);
+        setIsDrawerOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setIsDrawerOpen(false);
       }
     };
 
@@ -447,539 +539,650 @@ export const InboxDashboardView: React.FC = () => {
       window.removeEventListener('keydown', handleGlobalKeyDown);
       window.removeEventListener('open-keyboard-shortcuts', handleCustomOpenShortcuts);
     };
-  }, [filteredThreads, selectedThread, isInspectorOpen]);
+  }, [rows, selectedThread, isDrawerOpen]);
+
+  const cycleSort = () => {
+    setSortMode((prev) => (prev === 'recent' ? 'priority' : prev === 'priority' ? 'messages' : 'recent'));
+  };
+
+  const toggleAll = (checked: boolean) => {
+    setSelectedIds(checked ? new Set(rows.map((r) => r.thread.id)) : new Set());
+  };
+
+  const toggleRow = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const blockerCount = enrichedThreads.filter((x) => x.meta.categories.includes('blocker')).length;
+  const invoiceCount = enrichedThreads.filter((x) => x.meta.categories.includes('invoice')).length;
+  const slaCount = enrichedThreads.filter((x) => x.meta.categories.includes('sla')).length;
+
+  const senderRaw = selectedMessage?.sender || 'Unknown';
+  const senderName = senderRaw.split('<')[0]?.trim() || senderRaw;
+  const senderEmail = senderRaw.match(/<([^>]+)>/)?.[1] || senderRaw;
+  const senderInitials = senderName
+    .split(/\s+/)
+    .map((p) => p.charAt(0).toUpperCase())
+    .slice(0, 2)
+    .join('');
+  const earlierMessages = selectedThread ? selectedThread.messages.slice(1) : [];
 
   return (
-    <div className="flex flex-col flex-1 h-[calc(100vh-3.5rem)] font-body bg-surface-container-lowest border-x border-outline-variant">
-      {/* Top Bar with View Controls, Hotkeys & Export */}
-      <div className="flex items-center justify-between border-b border-outline-variant px-4 py-2.5 bg-surface-container-low shrink-0">
-        <div>
-          <div className="flex items-center gap-2">
-            <h2 className="font-headline text-sm font-bold text-on-surface tracking-tight">
-              Work Intelligence &amp; Mailbox Workspace
-            </h2>
-            <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary-soft text-on-primary-soft tracking-wider">
-              TRIAGE
-            </span>
+    <div className="flex-1 p-6 flex flex-col gap-5 min-w-0 font-body">
+      {/* 3-Card KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="rounded-lg bg-surface-container-lowest border border-outline-variant px-5 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-on-surface-variant">Active Threads</p>
+            <p className="font-headline text-2xl font-bold text-on-surface tabular-nums mt-1">
+              {threads.length}
+            </p>
           </div>
-          <p className="text-xs text-on-surface-variant mt-0.5">
-            Real-time thread navigator, distraction-free reader, and Gemini AI copilot inspector.
-          </p>
+          <span className="font-mono text-[11px] rounded-full bg-primary-soft text-on-primary-soft px-2.5 py-1">
+            {isSyncing ? 'Syncing' : 'Synced'}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowShortcutsModal(true)}
-            className="text-xs bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant px-2.5 py-1.5 rounded transition tabular-mono flex items-center gap-1.5"
-            title="View keyboard hotkeys (?)"
-          >
-            <Keyboard className="w-3.5 h-3.5 text-primary" />
-            <span className="hidden sm:inline">Keys</span>
-            <kbd className="text-[10px] bg-surface-container-low text-on-surface-variant px-1 rounded border border-outline-variant">?</kbd>
-          </button>
+        <div className="rounded-lg bg-surface-container-lowest border border-outline-variant px-5 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-on-surface-variant">Docs &amp; Invoices</p>
+            <p className="font-headline text-2xl font-bold text-on-surface tabular-nums mt-1">
+              {invoiceCount}
+            </p>
+          </div>
+          <span className="font-mono text-[11px] rounded-full bg-success-container text-on-success-container px-2.5 py-1">
+            OCR Ready
+          </span>
+        </div>
 
-          <button
-            onClick={handleOpenDigest}
-            disabled={isExporting}
-            className="flex items-center gap-1.5 text-xs bg-surface-container-lowest hover:bg-surface-container text-on-surface border border-outline-variant px-3 py-1.5 rounded transition font-medium"
-          >
-            <BarChart3 className="w-3.5 h-3.5 text-primary" />
-            <span className="hidden sm:inline">Executive Digest</span>
-          </button>
-
-          <button
-            onClick={() => setIsInspectorOpen(!isInspectorOpen)}
-            className={`text-xs px-3 py-1.5 rounded border transition font-medium ${
-              isInspectorOpen
-                ? 'bg-primary-soft text-on-primary-soft border-primary/25'
-                : 'bg-surface-container-lowest text-on-surface-variant border-outline-variant hover:text-on-surface'
-            }`}
-          >
-            {isInspectorOpen ? 'Hide Inspector (x)' : 'Show Inspector (x)'}
-          </button>
+        <div className="rounded-lg bg-surface-container-lowest border border-outline-variant px-5 py-4 flex items-center justify-between">
+          <div>
+            <p className="text-xs font-medium text-on-surface-variant">P1 Blockers &amp; SLA Risks</p>
+            <p className="font-headline text-2xl font-bold text-secondary tabular-nums mt-1">
+              {blockerCount + slaCount}
+            </p>
+          </div>
+          <span className="font-mono text-[11px] rounded-full bg-secondary-soft text-on-secondary-soft px-2.5 py-1">
+            Action Needed
+          </span>
         </div>
       </div>
 
-      {/* 3-Pane Flush Split Layout */}
-      <div className="flex-1 grid grid-cols-12 min-h-0 overflow-hidden bg-surface-container-lowest">
-        {/* Pane 1: Flush Triage Queue (3 cols) */}
-        <div className="col-span-12 md:col-span-4 lg:col-span-3 flex flex-col border-b lg:border-b-0 lg:border-r border-outline-variant overflow-hidden min-h-0 min-w-0 bg-surface-container-lowest">
-          {/* Search & Filter Header */}
-          <div className="p-3 border-b border-outline-variant space-y-2 bg-surface-container-low">
-            <div className="flex items-center justify-between">
-              <div className="flex items-baseline gap-2">
-                <h1 className="text-xs font-semibold text-on-surface uppercase tracking-wider">Inbox</h1>
-                <span className="font-mono text-xs text-on-surface-variant tabular-nums">
-                  {filteredThreads.length} active
-                </span>
-              </div>
-              <span className="font-mono text-[10px] text-on-surface-variant bg-surface-container-lowest px-1.5 py-0.5 rounded border border-outline-variant">
-                j / k
-              </span>
-            </div>
-
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-on-surface-variant absolute left-2.5 top-2" />
-              <input
-                type="text"
-                placeholder="Search threads..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-surface-container-lowest border border-outline-variant rounded text-xs pl-8 pr-3 py-1.5 text-on-surface placeholder-outline focus:outline-none focus:border-primary transition"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1 text-xs">
-              {(['ALL', 'URGENT', 'ACTIONS'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => setFilterMode(mode)}
-                  className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                    filterMode === mode
-                      ? 'bg-primary-soft text-on-primary-soft font-semibold'
-                      : 'text-on-surface-variant hover:bg-surface-container'
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
+      {/* Full-Height Table Card with Independent Vertical Scrollbar */}
+      <div className="flex-1 min-h-0 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col overflow-hidden">
+        {/* Filter + Bulk Actions + Sort Toolbar */}
+        <div className="shrink-0 px-5 py-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ['all', `All (${threads.length})`],
+                ['blocker', `Blockers (${blockerCount})`],
+                ['invoice', `Invoices (${invoiceCount})`],
+                ['sla', `SLA Risk (${slaCount})`],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  setFilterMode(key);
+                  setQuickFilter?.(key);
+                }}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                  filterMode === key
+                    ? 'bg-primary-soft text-on-primary-soft'
+                    : 'bg-surface-container-low text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          {/* Thread List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-outline-variant">
-            {isLoadingThreads ? (
-              <div className="text-xs text-on-surface-variant py-16 text-center space-y-2">
-                <span className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block"></span>
-                <p>Loading mailbox threads...</p>
-              </div>
-            ) : filteredThreads.length === 0 ? (
-              <div className="text-xs text-on-surface-variant py-16 text-center space-y-3">
-                <p>No matching email threads.</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {selectedIds.size > 0 && (
+              <div className="flex items-center gap-2 mr-1">
+                <span className="font-mono text-[11px] text-primary tabular-nums">
+                  {selectedIds.size} selected
+                </span>
                 <button
-                  onClick={async () => {
-                    try {
-                      await api.seedDemoData();
-                      fetchThreads(threadLimitRef.current);
-                    } catch {}
+                  type="button"
+                  onClick={() => {
+                    toast.success(`Marked ${selectedIds.size} thread(s) resolved.`);
+                    setSelectedIds(new Set());
                   }}
-                  className="text-xs text-primary underline hover:opacity-80 font-medium"
+                  className="rounded-lg bg-surface-container-low border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface hover:bg-surface-container"
                 >
-                  Load Demo Mailbox
+                  Mark Resolved
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    toast.warning(`Escalated ${selectedIds.size} thread(s) to P1.`);
+                    setSelectedIds(new Set());
+                  }}
+                  className="rounded-lg bg-secondary-soft px-2.5 py-1 text-xs font-medium text-on-secondary-soft"
+                >
+                  Escalate P1
                 </button>
               </div>
-            ) : (
-              filteredThreads.map((t) => {
-                const isSelected = selectedThread?.id === t.id;
-                const firstMsg = t.messages[0];
-                return (
-                  <div
-                    key={t.id}
-                    onClick={() => {
-                      setSelectedThread(t);
-                      setSelectedThreadId(t.id);
-                      selectedThreadIdRef.current = t.id;
-                      if (t.messages.length > 0) handleSelectMessage(t.messages[0]);
-                    }}
-                    className={`thread-item-contain px-4 py-3 cursor-pointer transition-colors text-left ${
-                      isSelected
-                        ? 'bg-surface-container-low border-l-2 border-l-primary'
-                        : 'bg-surface-container-lowest hover:bg-surface-container-low'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-xs mb-1 gap-2">
-                      <span className="font-medium text-on-surface-variant truncate max-w-[160px]">
-                        {firstMsg?.sender?.split('<')[0]?.trim() || 'Unknown'}
-                      </span>
-                      <span className="font-mono text-[10px] bg-secondary-soft text-on-secondary-soft px-1.5 py-0.5 rounded tabular-nums shrink-0">
-                        {t.messages.length} msg{t.messages.length > 1 ? 's' : ''}
-                      </span>
-                    </div>
-                    <p className="text-sm text-on-surface font-semibold leading-snug truncate">
-                      {firstMsg?.subject || 'No Subject'}
-                    </p>
-                    <p className="text-xs text-on-surface-variant truncate mt-0.5">
-                      {t.snippet}
-                    </p>
-                  </div>
-                );
-              })
             )}
 
-            {/* Load Older Emails Button */}
-            {filteredThreads.length > 0 && (
-              <div className="p-2.5 bg-surface-container-low">
-                <button
-                  onClick={handleLoadOlderEmails}
-                  disabled={isSyncing || isLoadingOlder}
-                  className={`w-full py-1.5 px-3 text-xs font-medium rounded border border-outline-variant transition flex items-center justify-center gap-1.5 ${
-                    isSyncing || isLoadingOlder
-                      ? 'bg-surface-container text-on-surface-variant cursor-not-allowed'
-                      : 'bg-surface-container-lowest hover:bg-surface-container text-on-surface'
-                  }`}
-                  title={isSyncing ? 'Mailbox synchronization in progress...' : 'Fetch older emails from your Gmail archive'}
-                >
-                  {isSyncing || isLoadingOlder ? (
-                    <>
-                      <span className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin"></span>
-                      <span>{syncProgressMsg || 'Syncing Mailbox...'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <ArrowDown className="w-3 h-3 text-on-surface-variant" />
-                      <span>Load Older Emails (+50)</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleOpenDigest}
+              disabled={isExporting}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low border border-outline-variant px-2.5 py-1 text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              <BarChart3 className="w-3.5 h-3.5 text-primary" />
+              <span>Digest</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowShortcutsModal(true)}
+              className="inline-flex items-center gap-1 rounded-lg bg-surface-container-low border border-outline-variant px-2 py-1 text-xs text-on-surface-variant hover:text-on-surface transition-colors"
+              title="Keyboard shortcuts (?)"
+            >
+              <Keyboard className="w-3.5 h-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={cycleSort}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-low border border-outline-variant px-2.5 py-1 text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span className="font-mono text-[11px]">{SORT_LABELS[sortMode]}</span>
+            </button>
           </div>
         </div>
 
-        {/* Pane 2: Center Message Thread Reader */}
-        <div
-          className={`${
-            isInspectorOpen ? 'col-span-12 md:col-span-8 lg:col-span-5' : 'col-span-12 md:col-span-8 lg:col-span-9'
-          } flex flex-col bg-surface-container-lowest overflow-hidden min-h-0 min-w-0`}
-        >
-          {selectedMessage ? (
-            <div className="flex flex-col h-full min-h-0">
-              {/* Message Header & Action Toolbar */}
-              <div className="p-5 border-b border-outline-variant bg-surface-container-lowest flex flex-wrap items-start justify-between gap-4 shrink-0">
-                <div className="min-w-0">
-                  <h3 className="font-headline text-xl font-bold text-on-surface truncate">
-                    {selectedMessage.subject || 'No Subject'}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-1.5 text-xs text-on-surface-variant">
-                    <div className="w-5 h-5 rounded-full bg-primary-soft text-on-primary-soft border border-outline-variant flex items-center justify-center font-bold text-[10px] select-none">
-                      {selectedMessage.sender?.[0]?.toUpperCase() || 'U'}
-                    </div>
-                    <span className="truncate text-on-surface-variant">{selectedMessage.sender}</span>
-                    {selectedMessage.has_attachments && (
-                      <span className="text-[10px] bg-primary-soft text-on-primary-soft px-2 py-0.5 rounded font-mono flex items-center gap-1">
-                        <Paperclip className="w-2.5 h-2.5" />
-                        <span>Attachment</span>
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => handleTriggerAnalysis(false)}
-                    disabled={isAnalyzing}
-                    className="inline-flex items-center gap-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-medium px-3 py-1.5 disabled:opacity-50 transition-colors"
-                    title="Run Gemini analysis (Hot-key: a)"
-                  >
-                    <Sparkles className="w-3 h-3" />
-                    <span>{isAnalyzing ? 'Extracting...' : 'Analyze (a)'}</span>
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      if (!draft) {
-                        handleGenerateReply('PROFESSIONAL');
-                      } else {
-                        setActiveInspectorTab('COPILOT');
-                        if (!isInspectorOpen) setIsInspectorOpen(true);
-                      }
-                    }}
-                    disabled={isDrafting}
-                    className="inline-flex items-center gap-1.5 rounded border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low text-on-surface text-xs font-medium px-3 py-1.5 disabled:opacity-50 transition-colors"
-                    title="Open AI Copilot (Hot-key: r)"
-                  >
-                    <Reply className="w-3 h-3 text-primary" />
-                    <span>{isDrafting ? 'Drafting...' : 'Reply (r)'}</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Message Body Reader */}
-              <div className="flex-1 p-6 overflow-y-auto space-y-4">
-                {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
-                  <div className="bg-surface-container-low p-3 rounded border border-outline-variant space-y-1.5">
-                    <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider block">
-                      Attachments ({selectedMessage.attachments.length})
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {selectedMessage.attachments.map((att) => (
-                        <div
-                          key={att.id}
-                          className="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant px-2.5 py-1 rounded text-xs text-on-surface"
-                        >
-                          <Paperclip className="w-3 h-3 text-primary" />
-                          <span className="font-mono text-xs">{att.filename}</span>
-                          <span className="text-[10px] text-on-surface-variant tabular-mono">
-                            ({Math.round(att.size_bytes / 1024)} KB)
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="max-w-prose text-sm text-on-surface leading-relaxed font-body whitespace-pre-wrap break-words overflow-x-hidden">
-                  {selectedMessage.body_plain || 'No body text.'}
-                </div>
-              </div>
+        {/* Scrollable Table Container */}
+        <div className="thread-scroll flex-1 min-h-0 max-h-[calc(100vh-280px)] overflow-y-scroll overflow-x-auto">
+          {isLoadingThreads ? (
+            <div className="text-xs text-on-surface-variant py-16 text-center space-y-2">
+              <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin inline-block"></span>
+              <p>{syncProgressMsg || 'Loading mailbox threads...'}</p>
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="text-xs text-on-surface-variant py-16 text-center space-y-3">
+              <Mail className="w-6 h-6 text-primary mx-auto" />
+              <p>No matching email threads.</p>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await api.seedDemoData();
+                    fetchThreads(threadLimitRef.current);
+                  } catch {}
+                }}
+                className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-container"
+              >
+                Load Sample Enterprise Mailbox
+              </button>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-xs text-on-surface-variant p-8 text-center space-y-2.5">
-              <div className="w-10 h-10 rounded bg-surface-container-low border border-outline-variant flex items-center justify-center text-primary">
-                <Mail className="w-5 h-5" />
-              </div>
-              <p>Select an email thread from the left or press <kbd className="px-1 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-mono">j</kbd> / <kbd className="px-1 py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface font-mono">k</kbd> to navigate.</p>
-                <button
-                  onClick={async () => {
-                    try {
-                      await api.seedDemoData();
-                      fetchThreads(threadLimitRef.current);
-                    } catch {}
-                  }}
-                  className="text-xs bg-primary hover:bg-primary-container text-on-primary font-medium px-3.5 py-1.5 rounded transition-colors"
-                >
-                  Load Sample Enterprise Mailbox
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Pane 3: Right Collapsible AI Work Intelligence Inspector & Copilot */}
-          {isInspectorOpen && (
-            <div className="col-span-12 lg:col-span-4 flex flex-col bg-surface-container-low border-t lg:border-t-0 lg:border-l border-outline-variant overflow-hidden min-h-0 min-w-0">
-              {/* Inspector Tab Selector */}
-              <div className="p-2.5 border-b border-outline-variant flex items-center justify-between bg-surface-container-low shrink-0">
-                <div className="inline-flex gap-1 rounded bg-surface-container-lowest p-0.5 border border-outline-variant">
-                  <button
-                    onClick={() => setActiveInspectorTab('INTELLIGENCE')}
-                    className={`text-xs px-2.5 py-1 rounded font-medium transition-colors flex items-center gap-1.5 ${
-                      activeInspectorTab === 'INTELLIGENCE'
-                        ? 'bg-primary-soft text-on-primary-soft font-semibold'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    <Sparkles className="w-3 h-3 text-primary" />
-                    <span>Intelligence</span>
-                  </button>
-                  <button
-                    onClick={() => setActiveInspectorTab('COPILOT')}
-                    className={`text-xs px-2.5 py-1 rounded font-medium transition-colors flex items-center gap-1.5 ${
-                      activeInspectorTab === 'COPILOT'
-                        ? 'bg-primary-soft text-on-primary-soft font-semibold'
-                        : 'text-on-surface-variant hover:text-on-surface'
-                    }`}
-                  >
-                    <Bot className="w-3 h-3 text-primary" />
-                    <span>Copilot Reply</span>
-                  </button>
-                </div>
-
-                <button
-                  onClick={() => setIsInspectorOpen(false)}
-                  title="Collapse Inspector (x)"
-                  className="text-on-surface-variant hover:text-on-surface text-xs p-1.5 rounded hover:bg-surface-container transition"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Inspector Tab Content */}
-              <div className="flex-1 p-3.5 overflow-y-auto space-y-3.5">
-                {activeInspectorTab === 'INTELLIGENCE' ? (
-                  analysis ? (
-                    <EmailAnalysisCard
-                      analysis={analysis}
-                      onActionStatusChange={handleActionStatusChange}
-                      onReanalyze={() => handleTriggerAnalysis(true)}
-                      isReanalyzing={isAnalyzing}
+            <table className="w-full text-left border-collapse">
+              <thead className="sticky top-0 z-10 bg-surface-container-low border-b border-outline-variant">
+                <tr>
+                  <th className="w-10 px-5 py-2.5">
+                    <input
+                      type="checkbox"
+                      checked={rows.length > 0 && selectedIds.size === rows.length}
+                      onChange={(e) => toggleAll(e.target.checked)}
+                      aria-label="Select all threads"
+                      className="rounded border-outline-variant text-primary"
                     />
-                  ) : (
-                    <div className="text-center py-16 text-on-surface-variant text-xs space-y-3">
-                      <div className="w-10 h-10 rounded bg-surface-container-lowest border border-outline-variant flex items-center justify-center text-primary mx-auto">
-                        <Sparkles className="w-5 h-5" />
-                      </div>
-                      <p>No AI intelligence extraction generated for this email yet.</p>
-                      <button
-                        onClick={() => handleTriggerAnalysis(false)}
-                        disabled={isAnalyzing}
-                        className="inline-flex items-center gap-1.5 rounded bg-primary hover:bg-primary-container text-on-primary text-xs font-medium px-3.5 py-1.5 disabled:opacity-50 mx-auto transition-colors"
-                      >
-                        <Sparkles className="w-3 h-3" />
-                        <span>{isAnalyzing ? 'Extracting...' : 'Analyze with Gemini (a)'}</span>
-                      </button>
-                    </div>
-                  )
-                ) : (
-                  <ReplyDraftWidget
-                    draft={draft}
-                    onGenerateDraft={handleGenerateReply}
-                    onSaveEdits={handleSaveDraftEdits}
-                    onSyncGmail={handleSyncGmailDraft}
-                    onSendEmail={handleSendReplyEmail}
-                    onDiscardDraft={handleDiscardDraft}
-                    isLoading={isDrafting}
-                    requiresComposeConsent={requiresComposeConsent}
-                  />
-                )}
-              </div>
-            </div>
+                  </th>
+                  <th className="px-3 py-2.5 text-xs font-medium text-on-surface-variant">Contact &amp; Account</th>
+                  <th className="px-3 py-2.5 text-xs font-medium text-on-surface-variant">Thread &amp; Summary</th>
+                  <th className="px-3 py-2.5 text-xs font-medium text-on-surface-variant">Messages</th>
+                  <th className="px-3 py-2.5 text-xs font-medium text-on-surface-variant">Status / SLA</th>
+                  <th className="px-5 py-2.5 text-xs font-medium text-on-surface-variant text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline-variant">
+                {rows.map(({ thread: t, meta }) => {
+                  const firstMsg = t.messages[0];
+                  const raw = firstMsg?.sender || 'Unknown';
+                  const name = raw.split('<')[0]?.trim() || raw;
+                  const domain = raw.match(/@([^>\s]+)/)?.[1] || 'gmail.com';
+                  const ini = name
+                    .split(/\s+/)
+                    .map((p) => p.charAt(0).toUpperCase())
+                    .slice(0, 2)
+                    .join('');
+
+                  return (
+                    <tr
+                      key={t.id}
+                      onClick={() => openThreadDrawer(t)}
+                      className={`cursor-pointer transition-colors ${
+                        selectedThread?.id === t.id && isDrawerOpen
+                          ? 'bg-surface-container-low'
+                          : 'hover:bg-surface-container-low'
+                      }`}
+                    >
+                      <td className="px-5 py-3" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(t.id)}
+                          onChange={() => toggleRow(t.id)}
+                          aria-label={`Select ${name}`}
+                          className="rounded border-outline-variant text-primary"
+                        />
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-primary-soft text-on-primary-soft text-[11px] font-semibold shrink-0">
+                            {ini}
+                          </span>
+                          <div className="min-w-0 max-w-[170px]">
+                            <p className="text-xs font-semibold text-on-surface truncate">{name}</p>
+                            <p className="font-mono text-[11px] text-on-surface-variant truncate">{domain}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 max-w-md">
+                        <p className="text-xs font-semibold text-on-surface truncate">
+                          {firstMsg?.subject || 'No Subject'}
+                        </p>
+                        <p className="text-xs text-on-surface-variant truncate">{t.snippet}</p>
+                      </td>
+                      <td className="px-3 py-3 font-mono text-xs text-on-surface tabular-nums whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <span>{t.messages.length}</span>
+                          {firstMsg?.has_attachments && <Paperclip className="w-3 h-3 text-primary" />}
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <span
+                          className={`font-mono text-[11px] rounded px-2 py-0.5 tabular-nums ${BADGE_CLASSES[meta.badgeVariant]}`}
+                        >
+                          {meta.badge}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap">
+                        <button type="button" className="text-xs font-medium text-primary hover:underline">
+                          Inspect →
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           )}
         </div>
 
-        {/* Keyboard Shortcuts Modal */}
-        {showShortcutsModal && (
-          <div className="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-surface-container-lowest border border-outline-variant rounded max-w-md w-full p-4 shadow-xl space-y-3">
-              <div className="flex items-center justify-between border-b border-outline-variant pb-2.5">
-                <div className="flex items-center gap-2">
-                  <Keyboard className="w-4 h-4 text-primary" />
-                  <h3 className="font-headline text-sm font-semibold text-on-surface">Keyboard Navigation Shortcuts</h3>
-                </div>
-                <button
-                  onClick={() => setShowShortcutsModal(false)}
-                  className="text-on-surface-variant hover:text-on-surface p-1 rounded transition"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
+        {/* Footer Load Older Bar */}
+        {rows.length > 0 && (
+          <div className="shrink-0 px-5 py-2.5 border-t border-outline-variant bg-surface-container-low flex items-center justify-between">
+            <span className="font-mono text-[11px] text-on-surface-variant tabular-nums">
+              Showing {rows.length} of {threads.length} synced threads
+            </span>
+            <button
+              type="button"
+              onClick={handleLoadOlderEmails}
+              disabled={isSyncing || isLoadingOlder}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant px-3 py-1 text-xs font-medium text-on-surface hover:bg-surface-container disabled:opacity-50"
+            >
+              <ArrowDown className="w-3 h-3 text-primary" />
+              <span>{isLoadingOlder ? 'Loading Older...' : 'Load Older (+50)'}</span>
+            </button>
+          </div>
+        )}
+      </div>
 
-              <div className="space-y-1.5 text-xs">
-                {[
-                  ['Navigate down threads', 'j'],
-                  ['Navigate up threads', 'k'],
-                  ['Run Gemini AI analysis', 'a'],
-                  ['Focus AI Copilot Reply', 'r'],
-                  ['Toggle AI Inspector pane', 'x'],
-                  ['Open Command Palette', '⌘K'],
-                  ['Accept ghost autocomplete', 'Tab'],
-                  ['Show keyboard shortcuts', '?'],
-                ].map(([label, keyLabel]) => (
-                  <div key={keyLabel} className="flex items-center justify-between p-2 rounded bg-surface-container-low border border-outline-variant">
-                    <span className="text-on-surface">{label}</span>
-                    <kbd className="bg-surface-container-lowest text-primary tabular-mono px-2 py-0.5 rounded border border-outline-variant">{keyLabel}</kbd>
+      {/* Slide-Over Detail Drawer */}
+      {isDrawerOpen && selectedThread && selectedMessage && (
+        <aside
+          aria-label="Thread inspector and reply drawer"
+          className="fixed inset-y-0 right-0 z-40 w-full sm:w-[480px] border-l border-outline-variant bg-surface-container-lowest shadow-2xl flex flex-col justify-between"
+        >
+          <div className="p-5 flex flex-col gap-4 overflow-y-auto flex-1">
+            {/* Drawer Header */}
+            <div className="flex items-start justify-between gap-2 pb-3 border-b border-outline-variant">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary-soft text-on-primary-soft text-xs font-semibold shrink-0">
+                  {senderInitials}
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-sm font-semibold text-on-surface truncate">{senderName}</h2>
+                  <p className="font-mono text-[11px] text-on-surface-variant truncate">{senderEmail}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsDrawerOpen(false)}
+                aria-label="Close inspector"
+                className="rounded p-1 text-on-surface-variant hover:bg-surface-container-low shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Subject & Message Body */}
+            <div>
+              <h3 className="font-headline text-base font-bold text-on-surface">
+                {selectedMessage.subject || 'No Subject'}
+              </h3>
+              <div className="mt-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs text-on-surface leading-relaxed whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
+                {selectedMessage.body_plain || 'No body text.'}
+              </div>
+            </div>
+
+            {/* Collapsible Earlier Thread History */}
+            {earlierMessages.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setShowHistory((s) => !s)}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline self-start"
+                >
+                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showHistory ? 'rotate-180' : ''}`} />
+                  {earlierMessages.length} earlier message{earlierMessages.length > 1 ? 's' : ''}
+                </button>
+                {showHistory && (
+                  <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 flex flex-col gap-2 max-h-44 overflow-y-auto">
+                    {earlierMessages.map((m) => (
+                      <div
+                        key={m.id}
+                        onClick={() => handleSelectMessage(m)}
+                        className="text-xs text-on-surface-variant cursor-pointer hover:text-on-surface border-b border-outline-variant last:border-b-0 pb-1.5 last:pb-0"
+                      >
+                        <span className="font-mono text-[11px] text-on-surface font-medium">
+                          {(m.sender || 'Unknown').split('<')[0]?.trim()}:
+                        </span>{' '}
+                        {m.body_plain?.slice(0, 140) || m.subject}
+                      </div>
+                    ))}
                   </div>
+                )}
+              </div>
+            )}
+
+            {/* Attachments */}
+            {selectedMessage.attachments && selectedMessage.attachments.length > 0 && (
+              <div className="rounded-lg border border-outline-variant bg-surface-container-low p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider">
+                  Attachments ({selectedMessage.attachments.length})
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedMessage.attachments.map((att) => (
+                    <div
+                      key={att.id}
+                      className="flex items-center gap-1.5 bg-surface-container-lowest border border-outline-variant px-2 py-1 rounded text-xs text-on-surface"
+                    >
+                      <Paperclip className="w-3 h-3 text-primary" />
+                      <span className="font-mono text-[11px]">{att.filename}</span>
+                      <span className="font-mono text-[10px] text-on-surface-variant">
+                        ({Math.round(att.size_bytes / 1024)} KB)
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Drawer Tabs: Intelligence vs Copilot */}
+            <div className="flex items-center gap-1 rounded-lg bg-surface-container-low p-0.5 border border-outline-variant">
+              <button
+                type="button"
+                onClick={() => setActiveDrawerTab('INTELLIGENCE')}
+                className={`flex-1 rounded px-3 py-1.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                  activeDrawerTab === 'INTELLIGENCE'
+                    ? 'bg-surface-container-lowest text-primary font-semibold'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Intelligence</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveDrawerTab('COPILOT')}
+                className={`flex-1 rounded px-3 py-1.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                  activeDrawerTab === 'COPILOT'
+                    ? 'bg-surface-container-lowest text-primary font-semibold'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>AI Draft Reply</span>
+              </button>
+            </div>
+
+            {activeDrawerTab === 'INTELLIGENCE' ? (
+              analysis ? (
+                <EmailAnalysisCard
+                  analysis={analysis}
+                  onActionStatusChange={handleActionStatusChange}
+                  onReanalyze={() => handleTriggerAnalysis(true)}
+                  isReanalyzing={isAnalyzing}
+                />
+              ) : (
+                <div className="rounded-lg border border-outline-variant bg-surface-container-low p-6 text-center space-y-3 text-xs text-on-surface-variant">
+                  <p>No AI intelligence extraction generated for this message yet.</p>
+                  <button
+                    type="button"
+                    onClick={() => handleTriggerAnalysis(false)}
+                    disabled={isAnalyzing}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-on-primary hover:bg-primary-container disabled:opacity-50"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{isAnalyzing ? 'Extracting...' : 'Analyze with Gemini (a)'}</span>
+                  </button>
+                </div>
+              )
+            ) : (
+              <ReplyDraftWidget
+                draft={draft}
+                onGenerateDraft={handleGenerateReply}
+                onSaveEdits={handleSaveDraftEdits}
+                onSyncGmail={handleSyncGmailDraft}
+                onSendEmail={handleSendReplyEmail}
+                onDiscardDraft={handleDiscardDraft}
+                isLoading={isDrafting}
+                requiresComposeConsent={requiresComposeConsent}
+              />
+            )}
+          </div>
+
+          {/* Drawer Footer Actions + Calendar Popover */}
+          <div className="relative p-4 border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-2">
+            {showCalPopover && (
+              <div className="absolute bottom-16 right-4 z-50 w-56 rounded-lg border border-outline-variant bg-surface-container-lowest shadow-lg p-2 flex flex-col gap-1">
+                <p className="font-mono text-[11px] text-on-surface-variant px-2 py-1">Pick a Google Calendar slot</p>
+                {['Today 15:00 CET (15m)', 'Tomorrow 10:00 CET (30m)'].map((slot) => (
+                  <button
+                    key={slot}
+                    type="button"
+                    onClick={() => handleScheduleSlot(slot)}
+                    className="rounded px-2.5 py-1.5 text-left text-xs text-on-surface hover:bg-primary-soft hover:text-on-primary-soft"
+                  >
+                    {slot}
+                  </button>
                 ))}
               </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleTriggerAnalysis(false)}
+              disabled={isAnalyzing}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-on-primary hover:bg-primary-container disabled:opacity-50"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{isAnalyzing ? 'Analyzing...' : 'Analyze (a)'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowCalPopover((s) => !s)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-container-lowest border border-outline-variant px-3 py-2 text-xs font-medium text-on-surface hover:bg-surface-container"
+            >
+              <CalendarPlus className="w-3.5 h-3.5 text-primary" />
+              <span>Schedule Sync</span>
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {/* Keyboard Shortcuts Modal */}
+      {showShortcutsModal && (
+        <div className="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full p-4 shadow-xl space-y-3">
+            <div className="flex items-center justify-between border-b border-outline-variant pb-2.5">
+              <div className="flex items-center gap-2">
+                <Keyboard className="w-4 h-4 text-primary" />
+                <h3 className="font-headline text-sm font-semibold text-on-surface">Keyboard Navigation Shortcuts</h3>
+              </div>
+              <button
+                onClick={() => setShowShortcutsModal(false)}
+                className="text-on-surface-variant hover:text-on-surface p-1 rounded transition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5 text-xs">
+              {[
+                ['Navigate down threads', 'j'],
+                ['Navigate up threads', 'k'],
+                ['Run Gemini AI analysis', 'a'],
+                ['Focus AI Copilot Reply', 'r'],
+                ['Toggle slide-over drawer', 'x'],
+                ['Open Command Palette', '⌘K'],
+                ['Accept ghost autocomplete', 'Tab'],
+                ['Show keyboard shortcuts', '?'],
+              ].map(([label, keyLabel]) => (
+                <div key={keyLabel} className="flex items-center justify-between p-2 rounded bg-surface-container-low border border-outline-variant">
+                  <span className="text-on-surface">{label}</span>
+                  <kbd className="bg-surface-container-lowest text-primary tabular-mono px-2 py-0.5 rounded border border-outline-variant">{keyLabel}</kbd>
+                </div>
+              ))}
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Executive Digest Modal */}
-        {showDigestModal && digestSummary && (
-          <div className="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-surface-container-lowest border border-outline-variant rounded max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
-              <div className="p-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
-                <div>
-                  <h3 className="font-headline text-sm font-bold text-on-surface flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-primary" />
-                    <span>Executive Intelligence Digest</span>
-                    <span className="text-[10px] bg-primary-soft text-on-primary-soft px-2 py-0.5 rounded tabular-mono font-medium">
-                      REPORT
-                    </span>
-                  </h3>
-                  <p className="text-xs text-on-surface-variant mt-0.5">
-                    Aggregated cross-mailbox KPIs, action item tracking, and strategic risk registry.
+      {/* Executive Digest Modal */}
+      {showDigestModal && digestSummary && (
+        <div className="fixed inset-0 bg-on-surface/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-2xl w-full max-h-[85vh] flex flex-col shadow-xl overflow-hidden">
+            <div className="p-4 border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
+              <div>
+                <h3 className="font-headline text-sm font-bold text-on-surface flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-primary" />
+                  <span>Executive Intelligence Digest</span>
+                  <span className="text-[10px] bg-primary-soft text-on-primary-soft px-2 py-0.5 rounded tabular-mono font-medium">
+                    REPORT
+                  </span>
+                </h3>
+                <p className="text-xs text-on-surface-variant mt-0.5">
+                  Aggregated cross-mailbox KPIs, action item tracking, and strategic risk registry.
+                </p>
+              </div>
+              <button
+                onClick={() => setShowDigestModal(false)}
+                className="text-on-surface-variant hover:text-on-surface p-1 rounded transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 overflow-y-auto space-y-4 text-xs text-on-surface">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
+                  <span className="text-[10px] text-on-surface-variant uppercase font-medium">Emails</span>
+                  <p className="text-base font-semibold text-on-surface mt-0.5 tabular-mono">{digestSummary.total_emails_analyzed}</p>
+                </div>
+                <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
+                  <span className="text-[10px] text-on-surface-variant uppercase font-medium">Pending Actions</span>
+                  <p className="text-base font-semibold text-primary mt-0.5 tabular-mono">{digestSummary.pending_actions}</p>
+                </div>
+                <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
+                  <span className="text-[10px] text-on-surface-variant uppercase font-medium">High Risks</span>
+                  <p className="text-base font-semibold text-secondary mt-0.5 tabular-mono">{digestSummary.high_severity_risks}</p>
+                </div>
+                <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
+                  <span className="text-[10px] text-on-surface-variant uppercase font-medium">Financial Total</span>
+                  <p className="text-base font-semibold text-success mt-0.5 tabular-mono">
+                    ${digestSummary.total_financial_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </p>
                 </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <h4 className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Priority Action Items</h4>
+                {digestSummary.top_actions?.length > 0 ? (
+                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                    {digestSummary.top_actions.map((act: any) => (
+                      <div key={act.id} className="p-2 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
+                        <div className="truncate max-w-[70%]">
+                          <span className="font-medium text-on-surface block truncate">{act.description}</span>
+                          <span className="text-[10px] text-on-surface-variant tabular-mono">
+                            {act.assignee ? `Assigned to: ${act.assignee}` : 'Unassigned'}
+                            {act.due_date ? ` • Due: ${act.due_date.split('T')[0]}` : ''}
+                          </span>
+                        </div>
+                        <span className="text-[10px] px-2 py-0.5 rounded tabular-mono font-medium bg-surface-container-lowest text-on-surface border border-outline-variant">
+                          {act.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-on-surface-variant italic">No pending action items.</p>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <h4 className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Active Business Risks</h4>
+                {digestSummary.active_risks?.length > 0 ? (
+                  <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
+                    {digestSummary.active_risks.map((risk: any) => (
+                      <div key={risk.id} className="p-2 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
+                        <span className="font-medium text-on-surface truncate max-w-[75%]">{risk.description}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded tabular-mono font-medium bg-secondary-soft text-on-secondary-soft">
+                          {risk.severity_or_priority}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-on-surface-variant italic">No active business risks recorded.</p>
+                )}
+              </div>
+            </div>
+
+            <div className="p-3 border-t border-outline-variant bg-surface-container-low flex items-center justify-between">
+              <span className="text-xs text-on-surface-variant">Download formatted export:</span>
+              <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setShowDigestModal(false)}
-                  className="text-on-surface-variant hover:text-on-surface p-1 rounded transition"
+                  onClick={() => handleDownloadExport('csv')}
+                  className="text-xs bg-surface-container-lowest hover:bg-surface-container text-on-surface px-3 py-1.5 rounded border border-outline-variant transition font-medium"
                 >
-                  <X className="w-4 h-4" />
+                  CSV
                 </button>
-              </div>
-
-              <div className="p-4 overflow-y-auto space-y-4 text-xs text-on-surface">
-                {/* Metric KPI Tiles */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
-                    <span className="text-[10px] text-on-surface-variant uppercase font-medium">Emails</span>
-                    <p className="text-base font-semibold text-on-surface mt-0.5 tabular-mono">{digestSummary.total_emails_analyzed}</p>
-                  </div>
-                  <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
-                    <span className="text-[10px] text-on-surface-variant uppercase font-medium">Pending Actions</span>
-                    <p className="text-base font-semibold text-primary mt-0.5 tabular-mono">{digestSummary.pending_actions}</p>
-                  </div>
-                  <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
-                    <span className="text-[10px] text-on-surface-variant uppercase font-medium">High Risks</span>
-                    <p className="text-base font-semibold text-secondary mt-0.5 tabular-mono">{digestSummary.high_severity_risks}</p>
-                  </div>
-                  <div className="bg-surface-container-low p-3 rounded border border-outline-variant">
-                    <span className="text-[10px] text-on-surface-variant uppercase font-medium">Financial Total</span>
-                    <p className="text-base font-semibold text-success mt-0.5 tabular-mono">
-                      ${digestSummary.total_financial_value.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Priority Actions */}
-                <div className="space-y-1.5">
-                  <h4 className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Priority Action Items</h4>
-                  {digestSummary.top_actions?.length > 0 ? (
-                    <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
-                      {digestSummary.top_actions.map((act: any) => (
-                        <div key={act.id} className="p-2 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
-                          <div className="truncate max-w-[70%]">
-                            <span className="font-medium text-on-surface block truncate">{act.description}</span>
-                            <span className="text-[10px] text-on-surface-variant tabular-mono">
-                              {act.assignee ? `Assigned to: ${act.assignee}` : 'Unassigned'}
-                              {act.due_date ? ` • Due: ${act.due_date.split('T')[0]}` : ''}
-                            </span>
-                          </div>
-                          <span className="text-[10px] px-2 py-0.5 rounded tabular-mono font-medium bg-surface-container-lowest text-on-surface border border-outline-variant">
-                            {act.status}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-on-surface-variant italic">No pending action items.</p>
-                  )}
-                </div>
-
-                {/* Active Risks */}
-                <div className="space-y-1.5">
-                  <h4 className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">Active Business Risks</h4>
-                  {digestSummary.active_risks?.length > 0 ? (
-                    <div className="space-y-1 max-h-36 overflow-y-auto pr-1">
-                      {digestSummary.active_risks.map((risk: any) => (
-                        <div key={risk.id} className="p-2 rounded bg-surface-container-low border border-outline-variant flex items-center justify-between">
-                          <span className="font-medium text-on-surface truncate max-w-[75%]">{risk.description}</span>
-                          <span className="text-[10px] px-2 py-0.5 rounded tabular-mono font-medium bg-secondary-soft text-on-secondary-soft">
-                            {risk.severity_or_priority}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <p className="text-on-surface-variant italic">No active business risks recorded.</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Export Format Action Buttons */}
-              <div className="p-3 border-t border-outline-variant bg-surface-container-low flex items-center justify-between">
-                <span className="text-xs text-on-surface-variant">Download formatted export:</span>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleDownloadExport('csv')}
-                    className="text-xs bg-surface-container-lowest hover:bg-surface-container text-on-surface px-3 py-1.5 rounded border border-outline-variant transition font-medium flex items-center gap-1.5"
-                  >
-                    <Download className="w-3 h-3 text-on-surface-variant" />
-                    <span>CSV</span>
-                  </button>
-                  <button
-                    onClick={() => handleDownloadExport('markdown')}
-                    className="text-xs bg-primary hover:bg-primary-container text-on-primary font-medium px-3.5 py-1.5 rounded transition flex items-center gap-1.5"
-                  >
-                    <Download className="w-3 h-3" />
-                    <span>Markdown</span>
-                  </button>
-                </div>
+                <button
+                  onClick={() => handleDownloadExport('markdown')}
+                  className="text-xs bg-primary hover:bg-primary-container text-on-primary font-medium px-3.5 py-1.5 rounded transition"
+                >
+                  Markdown
+                </button>
               </div>
             </div>
           </div>
-        )}
+        </div>
+      )}
     </div>
   );
 };

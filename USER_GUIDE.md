@@ -66,18 +66,10 @@ MailOps AI turns your unstructured email inboxes into an actionable relational d
 
 ### Live Google Account Sign-In
 1. Navigate to [https://mailops-frontend.onrender.com/login](https://mailops-frontend.onrender.com/login).
-2. Click **Sign in with Google**.
-3. Authorize Google OAuth permissions (read-only email access and optional compose scope for drafts/sending).
-4. Once verified, you will be redirected straight to your unified Inbox Dashboard.
-
-### Instant Demo Persona (Offline / Sandbox)
-If you want to explore the application without connecting a personal Google account:
-1. On the login screen, click **⚡ Explore Demo Mailbox** (or click **⚡ Seed Demo** in the top navigation header at any time).
-2. The system will seed a realistic enterprise workspace with:
-   * Multi-turn customer escalation threads.
-   * Multi-page vendor invoices and cloud infrastructure statements.
-   * Cross-functional action items, risks, and decision logs.
-   * Interactive dependency graph connections.
+2. Click **Continue with Google OAuth**.
+3. Authorize Google OAuth permissions (Gmail read/compose and Google Calendar scopes).
+4. Once verified, you will be redirected straight to your unified Threads & Triage workspace.
+5. Click **Sync Gmail** in the top header to synchronize your mailbox; the workspace displays a loading state until all emails in the sync pass finish processing.
 
 ---
 
@@ -299,7 +291,7 @@ Navigate to **Action Graph** (`/graph`) in the left sidebar.
 Press `Ctrl + K` (or `Cmd + K` on macOS) anywhere in the application to open the quick-jump command palette:
 
 * **Navigate Views:** Jump instantly to Inbox, Document OCR, Search RAG, or Action Graph.
-* **Quick Actions:** Trigger **Seed Demo Data**, **Export Executive Digest**, or open **Keyboard Shortcuts**.
+* **Quick Actions:** Trigger **Sync Gmail** or **Export Digest** from the top workspace header.
 * **Filter by Typing:** Type commands with instant fuzzy matching.
 
 ---
@@ -309,8 +301,8 @@ Press `Ctrl + K` (or `Cmd + K` on macOS) anywhere in the application to open the
 ### Q: Why did initial sync only load 50 emails?
 **A:** This is by design to ensure sub-3-second load times and avoid Google API rate limits. To load older emails, simply click the **"↓ Load Older Emails (+50)"** button at the bottom of the thread list as many times as you like.
 
-### Q: Can I run this without Google OAuth credentials?
-**A:** Yes! Click **"⚡ Seed Demo"** on the login screen. It will load a rich sandbox environment with realistic enterprise threads, invoices, and graph dependencies for offline testing.
+### Q: Can I test locally without a Gemini API key?
+**A:** Yes. Configure Google OAuth credentials for sign-in and set `AI_PROVIDER_TYPE=mock` in `.env` to run deterministic local AI extraction and embeddings without calling the Gemini API.
 
 ### Q: Does the AI automatically send emails on my behalf?
 **A:** **No.** MailOps AI strictly enforces human-in-the-loop control. The AI only generates drafts; sending requires your explicit confirmation and review.

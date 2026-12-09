@@ -119,12 +119,12 @@ docker compose up -d
 
 | Service | Local URL | Description |
 |---|---|---|
-| **Frontend Application** | [http://localhost:3000](http://localhost:3000) | Desktop-class 3-pane client with dark theme |
+| **Frontend Application** | [http://localhost:3000](http://localhost:3000) | Alabaster & Cobalt workspace with collapsible sidebar, thread table, and detail drawer |
 | **Backend REST API** | [http://localhost:8000](http://localhost:8000) | FastAPI async REST endpoints |
 | **Interactive API Docs** | [http://localhost:8000/docs](http://localhost:8000/docs) | OpenAPI / Swagger interactive documentation |
 | **Prometheus Telemetry** | [http://localhost:8000/api/v1/webhooks/metrics](http://localhost:8000/api/v1/webhooks/metrics) | Real-time queue metrics and throughput |
 
-> **⚡ Instant Demo Mode:** You do not need a live Google OAuth setup or Gemini API key to test the platform. Click **"⚡ Seed Demo"** on the login screen or dashboard to instantly load realistic enterprise escalation threads, multi-page invoices, and action graph dependencies.
+> **🔐 Google OAuth & Live Sync:** Sign in with **Continue with Google OAuth** and click **Sync Gmail** in the header to ingest your latest threads, extract operational actions/invoices, and track live sync progress over SSE. For local or CI testing without a Gemini API key, set `AI_PROVIDER_TYPE=mock`.
 
 ---
 

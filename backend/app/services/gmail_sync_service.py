@@ -792,10 +792,22 @@ class GmailSyncService:
                     added_ids_ordered.append(msg_id)
 
         if added_ids_ordered:
+            # If history accumulated more than INITIAL_SYNC_LIMIT messages (e.g., stale watermark),
+            # fall back to baseline sync so we fetch the newest inbox messages quickly without timing out.
+            if len(added_ids_ordered) > settings.INITIAL_SYNC_LIMIT:
+                logger.info(
+                    "Incremental sync found %d messages (> limit %d) for user_id=%s; falling back to baseline sync.",
+                    len(added_ids_ordered),
+                    settings.INITIAL_SYNC_LIMIT,
+                    user.id,
+                )
+                return await self._sync_initial_baseline(db, user, oauth_account, access_token)
+
             prefetched = await self._fetch_raw_messages_concurrently(
                 access_token, added_ids_ordered, concurrency=8
             )
-            for msg_id in added_ids_ordered:
+            total_added = len(added_ids_ordered)
+            for idx, msg_id in enumerate(added_ids_ordered, start=1):
                 msg_data = prefetched.get(msg_id)
                 if isinstance(msg_data, Exception) or msg_data is None:
                     logger.warning(
@@ -809,6 +821,15 @@ class GmailSyncService:
                 try:
                     await self._persist_raw_message(db, user, access_token, msg_data)
                     messages_added_count += 1
+                    await event_bus.publish(
+                        user.id,
+                        "sync_progress",
+                        {
+                            "processed": idx,
+                            "limit": total_added,
+                            "message_id": msg_id,
+                        },
+                    )
                 except Exception as exc:
                     logger.warning(
                         "Incremental sync: persist failed message_id=%s user_id=%s reason=%s",

@@ -95,6 +95,7 @@ export const Layout: React.FC = () => {
           // Continue polling briefly on transient network hiccup
         }
       }
+      toast.info('Sync is taking longer than expected; showing latest synced threads.');
       setSyncNonce((n) => n + 1);
     } catch (err: any) {
       const msg = err?.message || 'Gmail sync failed.';

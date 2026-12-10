@@ -112,6 +112,23 @@ export const InboxDashboardView: React.FC = () => {
   const selectedThreadIdRef = useRef<string | null>(null);
   const selectedMessageIdRef = useRef<string | null>(null);
   const draftRef = useRef<ReplyDraftResult | null>(null);
+  const prevParentSyncingRef = useRef<boolean>(parentIsSyncing);
+
+  useEffect(() => {
+    if (prevParentSyncingRef.current && !parentIsSyncing) {
+      setIsSyncing(false);
+      setSyncProgressMsg(null);
+    }
+    prevParentSyncingRef.current = parentIsSyncing;
+  }, [parentIsSyncing]);
+
+  useEffect(() => {
+    if (syncNonce > 0) {
+      setIsSyncing(false);
+      setSyncProgressMsg(null);
+      fetchThreads(threadLimitRef.current);
+    }
+  }, [syncNonce]);
 
   useEffect(() => {
     threadLimitRef.current = threadLimit;

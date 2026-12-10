@@ -631,44 +631,48 @@ class GmailSyncService:
                 "last_history_id": baseline_history_id,
             }
 
-        # Fetch missing message payloads concurrently in batches of 8
+        # Fetch and persist message payloads in memory-bounded batches of 10
         messages_processed = 0
         failed_count = 0
         total_to_fetch = len(candidate_ids)
-        prefetched = await self._fetch_raw_messages_concurrently(access_token, candidate_ids, concurrency=8)
 
-        for msg_id in candidate_ids:
-            msg_data = prefetched.get(msg_id)
-            if isinstance(msg_data, Exception) or msg_data is None:
-                logger.warning(
-                    "Initial sync: skipping message_id=%s user_id=%s reason=%s",
-                    msg_id,
-                    user.id,
-                    type(msg_data).__name__ if isinstance(msg_data, Exception) else "EmptyPayload",
-                )
-                failed_count += 1
-                continue
-            try:
-                await self._persist_raw_message(db, user, access_token, msg_data)
-                messages_processed += 1
-                if messages_processed % 5 == 0 or messages_processed == total_to_fetch:
-                    await event_bus.publish(
+        for batch_start in range(0, total_to_fetch, 10):
+            batch_ids = candidate_ids[batch_start : batch_start + 10]
+            prefetched = await self._fetch_raw_messages_concurrently(access_token, batch_ids, concurrency=5)
+
+            for msg_id in batch_ids:
+                msg_data = prefetched.pop(msg_id, None)
+                if isinstance(msg_data, Exception) or msg_data is None:
+                    logger.warning(
+                        "Initial sync: skipping message_id=%s user_id=%s reason=%s",
+                        msg_id,
                         user.id,
-                        "sync_progress",
-                        {
-                            "processed": messages_processed,
-                            "limit": total_to_fetch,
-                            "message_id": msg_id,
-                        },
+                        type(msg_data).__name__ if isinstance(msg_data, Exception) else "EmptyPayload",
                     )
-            except Exception as exc:
-                logger.warning(
-                    "Initial sync: persist failed message_id=%s user_id=%s reason=%s",
-                    msg_id,
-                    user.id,
-                    type(exc).__name__,
-                )
-                failed_count += 1
+                    failed_count += 1
+                    continue
+                try:
+                    await self._persist_raw_message(db, user, access_token, msg_data)
+                    messages_processed += 1
+                    if messages_processed % 5 == 0 or messages_processed == total_to_fetch:
+                        await event_bus.publish(
+                            user.id,
+                            "sync_progress",
+                            {
+                                "processed": messages_processed,
+                                "limit": total_to_fetch,
+                                "message_id": msg_id,
+                            },
+                        )
+                except Exception as exc:
+                    logger.warning(
+                        "Initial sync: persist failed message_id=%s user_id=%s reason=%s",
+                        msg_id,
+                        user.id,
+                        type(exc).__name__,
+                    )
+                    failed_count += 1
+                await asyncio.sleep(0)
 
         # STEP 3: Complete sync and save baseline_history_id
         total_synced = (

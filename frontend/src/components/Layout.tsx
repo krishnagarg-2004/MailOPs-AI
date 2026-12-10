@@ -77,10 +77,12 @@ export const Layout: React.FC = () => {
 
       // Poll /gmail/status until background sync finishes (COMPLETED or FAILED)
       const startedAt = Date.now();
+      let consecutiveErrors = 0;
       while (Date.now() - startedAt < 90000) {
         await new Promise((r) => setTimeout(r, 1200));
         try {
           const statusRes = await api.getGmailStatus();
+          consecutiveErrors = 0;
           const st = statusRes?.sync_state?.sync_status;
           if (st && st !== 'SYNCING') {
             if (st === 'FAILED') {
@@ -92,7 +94,12 @@ export const Layout: React.FC = () => {
             return;
           }
         } catch {
-          // Continue polling briefly on transient network hiccup
+          consecutiveErrors += 1;
+          if (consecutiveErrors >= 5) {
+            toast.error('Lost connection to backend during sync. Please try again in a moment.');
+            setSyncNonce((n) => n + 1);
+            return;
+          }
         }
       }
       toast.info('Sync is taking longer than expected; showing latest synced threads.');

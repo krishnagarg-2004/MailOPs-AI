@@ -972,7 +972,7 @@ export const InboxDashboardView: React.FC = () => {
                 {selectedMessage.subject || 'No Subject'}
               </h3>
               <div className="mt-2 rounded-lg border border-outline-variant bg-surface-container-low p-3 text-xs text-on-surface leading-relaxed whitespace-pre-wrap break-words max-h-48 overflow-y-auto">
-                {selectedMessage.body_plain || 'No body text.'}
+                {selectedMessage.body_plain || selectedMessage.snippet || selectedThread?.snippet || 'No body text.'}
               </div>
             </div>
 

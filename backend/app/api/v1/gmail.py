@@ -293,6 +293,24 @@ def list_email_threads(
     db: Session = Depends(get_db),
 ):
     """List paginated email threads belonging to current user."""
+    if not (current_user.email and current_user.email.endswith("@enterprise-mailops.io")):
+        from sqlalchemy import delete
+
+        demo_thread_ids = (
+            "thread_escalation_001",
+            "thread_invoice_002",
+            "thread_legal_003",
+            "thread_status_004",
+        )
+        deleted = db.execute(
+            delete(EmailThread).where(
+                EmailThread.user_id == current_user.id,
+                EmailThread.gmail_thread_id.in_(demo_thread_ids),
+            )
+        )
+        if deleted.rowcount:
+            db.commit()
+
     offset = (page - 1) * limit
     stmt = (
         select(EmailThread)
